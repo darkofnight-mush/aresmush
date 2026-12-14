@@ -55,6 +55,7 @@ module AresMUSH
       attr_accessor :again_threshold, :difficulty, :exceptional_threshold
       attr_accessor :flags, :comment, :unknown_stats
       attr_accessor :modifiers
+      attr_accessor :specialty_total
 
       attr_accessor :rolls, :rote_rolls, :rote_explosions
       attr_accessor :total_successes
@@ -75,19 +76,24 @@ module AresMUSH
         self.pool = nil
         self.unknown_stats = []
         self.modifiers = []
+        self.specialty_total = 0
+        @label_error = nil
 
         args = cmd.args || ""
         debug("RAW INPUT: #{args}")
 
-        main, self.comment = args.split("/", 2)
+        main, self.comment = split_outside_labels(args, "/")
         main ||= ""
         main = main.strip
+
+        @label_error = validate_modifier_labels(main)
+        return if @label_error
         self.comment = self.comment&.strip
 
         debug("MAIN: #{main}")
         debug("COMMENT: #{self.comment}")
 
-        left, right = main.split("=", 2)
+        left, right = split_outside_labels(main, "=")
 
         debug("LEFT: #{left}")
         debug("RIGHT: #{right}")
@@ -152,18 +158,32 @@ module AresMUSH
           self.pool = evaluate_pool_expression(left)
         end
 
-        self.base_pool = self.pool
+        # Base pool is assigned by evaluate_pool_expression.
 
         debug("POOL AFTER EXPRESSION: #{self.pool}")
         debug("MODIFIERS: #{self.modifiers}")
       end
 
-      def check
+      # Ares discovers named check_* validation methods.
+      # Return parser errors before executing the dice engine.
+      def check_pool
+        return @label_error if @label_error
         return "You must specify a dice pool." if self.pool.nil?
         return nil
       end
 
       def handle
+
+        # Never execute a roll with an invalid or missing pool.
+        # This guard also protects callers that bypass the
+        # normal Ares command validation lifecycle.
+        validation_error = check_pool
+
+        if validation_error
+          client.emit_failure(validation_error)
+          return
+        end
+
         debug("ENTER HANDLE WITH POOL: #{self.pool}")
 
         if self.pool <= 0
@@ -244,6 +264,244 @@ module AresMUSH
 
       private
 
+      # ------------------------------------------------------------
+      # LABEL-AWARE ARGUMENT SPLITTING
+      # ------------------------------------------------------------
+      #
+      # Square brackets enclose descriptive modifier labels.
+      # Characters inside those brackets must not be interpreted
+      # as command syntax.
+      #
+      # Examples:
+      #
+      #   -2[Injury / fatigue]
+      #   +1[Mr. Smith's assistance]
+      #   +2[Equipment rating = 2]
+      #
+      # Outside labels:
+      #
+      #   / separates the optional roll comment.
+      #   = separates roll options from the dice pool.
+      #   . separates a statistic from its specialties.
+      #
+      # By default, split only at the first applicable delimiter.
+      # Passing limit: nil splits at every applicable delimiter,
+      # as required for multiple specialties.
+      #
+      # Nested square brackets are intentionally unsupported.
+      # This helper does not interpret the contents of labels.
+      #
+      # ------------------------------------------------------------
+
+      # ------------------------------------------------------------
+      # MODIFIER LABEL VALIDATION
+      # ------------------------------------------------------------
+      #
+      # Square brackets delimit descriptive modifier labels.
+      #
+      # Valid:
+      #
+      #   -2[Darkness]
+      #   +1[Mr. Smith's assistance]
+      #   +2[Equipment rating = 2]
+      #
+      # Invalid:
+      #
+      #   -2[Darkness
+      #   -2Darkness]
+      #   -2[]
+      #   -2[Darkness [Heavy]]
+      #
+      # Reject malformed delimiters rather than silently removing
+      # characters or interpreting descriptive text as statistics.
+      #
+      # Nested labels are intentionally unsupported.
+      #
+      # This method validates bracket structure only. Numerical
+      # modifier interpretation remains in the pool evaluator.
+
+      def validate_modifier_labels(text)
+        opening_index = nil
+        label = ""
+
+        text.each_char.with_index do |character, index|
+          case character
+          when "["
+            unless opening_index.nil?
+              return parser_diagnostic(
+                text,
+                index,
+                title: "Nested modifier label",
+                explanation: [
+                  "A modifier label cannot contain another square-bracketed label.",
+                  "Use parentheses for additional information within a label."
+                ],
+                examples: [
+                  "roll 5-2[Darkness (Heavy)]"
+                ]
+              )
+            end
+
+            opening_index = index
+            label = ""
+
+          when "]"
+            if opening_index.nil?
+              return parser_diagnostic(
+                text,
+                index,
+                title: "Unexpected closing modifier bracket",
+                explanation: [
+                  "A closing bracket was encountered without a corresponding",
+                  "opening bracket."
+                ],
+                examples: [
+                  "roll 5-2[Darkness]"
+                ]
+              )
+            end
+
+            if label.strip.empty?
+              return parser_diagnostic(
+                text,
+                opening_index,
+                length: index - opening_index + 1,
+                title: "Empty modifier label",
+                explanation: [
+                  "A labeled modifier must contain a description between its brackets.",
+                  "If you do not need a description, omit the brackets entirely."
+                ],
+                examples: [
+                  "roll 5-2[Darkness]",
+                  "roll 5-2"
+                ]
+              )
+            end
+
+            opening_index = nil
+
+          else
+            label << character unless opening_index.nil?
+          end
+        end
+
+        unless opening_index.nil?
+          return parser_diagnostic(
+            text,
+            opening_index,
+            title: "Unclosed modifier label",
+            explanation: [
+              "The modifier label beginning at character #{opening_index + 1}",
+              "has no closing bracket.",
+              "Every modifier label must begin with [ and end with ]."
+            ],
+            examples: [
+              "roll 5-2[Darkness]"
+            ]
+          )
+        end
+
+        nil
+      end
+
+      # ------------------------------------------------------------
+      # PARSER DIAGNOSTICS
+      # ------------------------------------------------------------
+      #
+      # Produce actionable, human-readable syntax errors.
+      #
+      # Each diagnostic identifies:
+      #
+      # - The type of error.
+      # - The original mechanical expression.
+      # - The location of the offending character or token.
+      # - An explanation of the syntax rule.
+      # - Examples of valid usage.
+      # - The relevant help topic.
+      #
+      # Character positions are zero-based internally and
+      # one-based when described to players.
+      #
+      # The caret marker identifies the offending position.
+      # Multiple carets may highlight an entire invalid token.
+      #
+      # DESIGN DECISIONS:
+      #
+      # - Explain how to correct an error, not merely that
+      #   an error occurred.
+      #
+      # - Preserve the original expression for troubleshooting.
+      #
+      # - Keep diagnostic formatting separate from validation.
+      #
+      # - Do not silently correct malformed player input.
+      #
+      # FUTURE EXTENSION:
+      #
+      # This formatter may become a shared Chronicles utility
+      # when additional command parsers require diagnostics.
+      #
+      # ------------------------------------------------------------
+
+      def parser_diagnostic(text, index, title:, explanation:,
+                            examples: [], length: 1)
+        lines = [
+          "Error: #{title}.",
+          "",
+          "  #{text}",
+          "  " + (" " * index) + ("^" * length),
+          ""
+        ]
+
+        lines.concat(explanation)
+
+        unless examples.empty?
+          lines << ""
+
+          if examples.size == 1
+            lines << "Example: #{examples.first}"
+          else
+            lines << "Examples: #{examples.first}"
+
+            examples.drop(1).each do |example|
+              lines << "          #{example}"
+            end
+          end
+        end
+
+        lines << "See: help roll"
+
+        lines.join("\n")
+      end
+
+      def split_outside_labels(text, delimiter, limit: 2)
+        parts = []
+        current = ""
+        inside_label = false
+
+        text.to_s.each_char do |character|
+          if character == "["
+            inside_label = true
+          elsif character == "]"
+            inside_label = false
+          end
+
+          if character == delimiter &&
+             !inside_label &&
+             (limit.nil? || parts.length < limit - 1)
+
+            parts << current
+            current = ""
+          else
+            current << character
+          end
+        end
+
+        parts << current
+
+        parts
+      end
+
       def evaluate_pool_expression(expr)
         return nil if !expr
 
@@ -266,20 +524,25 @@ module AresMUSH
         expr = protected.gsub(/\s+/, "").gsub("__SPACE__", " ")
         debug("CLEANED EXPR: #{expr}")
 
-        tokens = expr.scan(/[+-]?[^+-]+/)
+        tokens = expr.scan(/[+-]?(?:\[[^\]]*\]|[^+\-\[\]])+/)
         debug("TOKENS: #{tokens}")
 
         total = 0
         self.pool_breakdown = []
 
-        tokens.each do |token|
+        # Reuse a single character-aware resolver throughout
+        # the roll. Base ratings, effective ratings, and
+        # modifier explanations must use the same data.
+        resolver = Chronicles::Stats.resolver_for(enactor)
+
+        tokens.each_with_index do |token, index|
           debug("PROCESS TOKEN: #{token}")
 
           explicit = token.start_with?("+") || token.start_with?("-")
           sign = token.start_with?("-") ? -1 : 1
           value = token.gsub(/^[+-]/, "")
 
-          parts = value.split(".")
+          parts = split_outside_labels(value, ".", limit: nil)
           base = parts.shift
           specialties = parts
 
@@ -291,6 +554,36 @@ module AresMUSH
             label = match[2]
 
             debug("NUMBER: #{num}, LABEL: #{label}")
+
+            # RAW NUMERIC BASE POOLS
+            #
+            # An initial unsigned and unlabeled number establishes
+            # the base dice pool.
+            #
+            # Example:
+            #
+            #   roll 5-2[Darkness]+1[Aiming]
+            #
+            # Base Pool: 5
+            # Modifiers: -2 (Darkness), +1 (Aiming)
+            #
+            # Signed or labeled numbers remain modifiers.
+            # This classification does not change the final pool.
+
+            if index.zero? && !explicit && label.nil?
+              total += num
+
+              self.pool_breakdown << {
+                name: nil,
+                value: num,
+                type: :number,
+                sign: 1,
+                specialties: [],
+                explicit: false
+              }
+
+              next
+            end
 
             if label
               self.modifiers << {
@@ -315,7 +608,12 @@ module AresMUSH
               key = base
             else
               key = result[:stat].to_s.strip.downcase
-              stat_value = Chronicles::Stats.get(enactor, key) || 0
+              stat_value = resolver.base(key)
+              effective_value = resolver.effective(key)
+
+              # Persistent adjustments are added to the roll
+              # modifier collection exactly once.
+              append_persistent_modifiers(resolver, key, sign)
 
               debug("STAT VALUE: #{key} = #{stat_value}")
 
@@ -334,7 +632,7 @@ module AresMUSH
                   client.emit_ooc("Ambiguous specialty '#{spec}': #{resolved[:matches].join(', ')}")
                 else
                   if Chronicles::Stats.specialty_active?(enactor, key, resolved)
-                    if (Chronicles::Stats.get(enactor, key) || 0) > 0
+                    if effective_value > 0
                       resolved_specialties << resolved
                       bonus += 1
                     end
@@ -342,7 +640,9 @@ module AresMUSH
                 end
               end
 
-              stat_value += bonus
+              # Specialty contributions follow the sign of
+              # their associated statistic.
+              self.specialty_total += sign * bonus
 
               self.pool_breakdown << {
                 name: key,
@@ -362,10 +662,70 @@ module AresMUSH
         debug("TOTAL BEFORE MODS: #{total}")
         debug("MODIFIER TOTAL: #{modifier_total}")
 
-        final = total + modifier_total
+        self.base_pool = total
+
+        # Each mechanical contribution is counted once:
+        #
+        #   Base ratings
+        # + Specialty contributions
+        # + Persistent and situational modifiers
+        #
+        # Never add effective ratings here, because their
+        # persistent adjustments are already represented
+        # in the modifier collection.
+
+        final = total + self.specialty_total + modifier_total
         debug("FINAL POOL: #{final}")
 
         final
+      end
+
+      # ------------------------------------------------------------
+      # PERSISTENT MODIFIER PRESENTATION
+      # ------------------------------------------------------------
+      #
+      # Convert resolver contributions into the same modifier
+      # structure used by situational bonuses and penalties.
+      #
+      # Direct example:
+      #
+      #   +2 (Strength: Honing the Form)
+      #
+      # Indirect example:
+      #
+      #   +1 (Size -> Health: Giant)
+      #
+      # Partial contributions use their actual mechanical effect,
+      # not necessarily the original modifier's full value.
+      #
+      # Subtracted statistics reverse the sign of their associated
+      # modifier contributions.
+      #
+      # This method does not modify character data or perform
+      # independent stat calculations.
+      #
+      # The resolver remains the authoritative calculation engine.
+
+      def append_persistent_modifiers(resolver, key, sign)
+        resolver.modifier_breakdown(key).each do |entry|
+          source_stat = entry["stat"].split("_").map(&:capitalize).join(" ")
+          target_stat = key.split("_").map(&:capitalize).join(" ")
+
+          label = if entry["stat"] == key
+            source_stat
+          else
+            "#{source_stat} -> #{target_stat}"
+          end
+
+          reason = entry["reason"].to_s.strip
+
+          label += ": #{reason}" unless reason.empty?
+
+          self.modifiers << {
+            value: sign * entry["value"],
+            label: label
+          }
+        end
       end
 
       def roll_dice(n)

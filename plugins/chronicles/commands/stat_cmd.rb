@@ -40,7 +40,38 @@ module AresMUSH
         end
 
         client.emit "Description: #{stat_data['description']}" if stat_data['description']
-        client.emit "Page: #{stat_data['page']}" if stat_data['page']
+        # SOURCEBOOK REFERENCES
+        #
+        # Preferred configuration:
+        #
+        #   book: "Mage: The Awakening Second Edition"
+        #   page: 86
+        #
+        # The book title includes the edition.
+        # Page numbers may be integers or page-range strings.
+        #
+        # Book titles may be inherited from file-level metadata
+        # to avoid repeating the same title for every definition.
+        #
+        # Older combined references remain supported:
+        #
+        #   page: "MtAw p. 86"
+        #
+        # The examples above illustrate formatting only.
+        # Actual page references must be verified against sources.
+        #
+        # Missing references are omitted rather than invented.
+
+        book = stat_data["book"]
+        page = stat_data["page"]
+
+        if book && page
+          client.emit "Source: #{book}, p. #{page}"
+        elsif book
+          client.emit "Source: #{book}"
+        elsif page
+          client.emit "Source: #{page}"
+        end
       end
 
     end

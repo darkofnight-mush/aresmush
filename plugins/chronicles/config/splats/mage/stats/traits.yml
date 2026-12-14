@@ -1,0 +1,84 @@
+# ============================================================
+# MAGE CHARACTER TRAITS
+# ============================================================
+#
+# PURPOSE:
+#
+# Defines the fundamental character ratings specific to Mage.
+# Arcana are defined separately in arcana.yml.
+#
+# SOURCEBOOK:
+#
+# The book title is inherited by all definitions in this file.
+# Individual traits provide their relevant page references.
+#
+# If a trait originates from a different sourcebook, specify
+# its book title directly within that trait's definition.
+#
+# DESIGN DECISIONS:
+#
+# - Gnosis is an additional supernatural character rating.
+#
+# - Wisdom replaces the mortal Integrity statistic without
+#   deleting any previously stored Integrity rating.
+#
+# - Permanent advancement restrictions are handled by the
+#   progression system, not the stat resolver.
+#
+# - Default ratings are fallback values, not comprehensive
+#   character creation requirements.
+#
+# CONFIGURATION GUIDE:
+#
+# kind:       Mechanical classification of the trait.
+# cap_type:   Applicable advancement cap rules.
+# default:    Rating used when no value has been assigned.
+# min:        Minimum permanent rating.
+# base_cap:   Ordinary permanent rating ceiling.
+# replaces:   Core trait replaced by this definition.
+# book:       Full sourcebook title, including edition.
+# page:       Relevant printed page number or page range.
+#
+# DEPENDENCIES:
+#
+# template.yml identifies Gnosis and Wisdom as the primary
+# supernatural power and morality statistics.
+#
+# progression.yml defines power-dependent advancement rules.
+#
+# INTENTIONAL OMISSIONS:
+#
+# Gnosis-dependent spellcasting, Mana capacity, advancement,
+# Wisdom degeneration, and Acts of Hubris are implemented
+# through their respective mechanical systems.
+#
+# Wisdom zero is a valid rating but has consequences that
+# the general stat resolver does not enforce.
+#
+# ============================================================
+
+metadata:
+  book: "Mage: The Awakening Second Edition"
+
+supernatural:
+
+  gnosis:
+    name: "Gnosis"
+    description: "A Mage's intuitive understanding of reality and capacity to exercise Supernal magic."
+    kind: power
+    cap_type: power
+    default: 1
+    min: 1
+    base_cap: 10
+    page: "84-86"
+
+  wisdom:
+    name: "Wisdom"
+    description: "A Mage's judgment, restraint, and awareness of the consequences of using magic."
+    kind: morality
+    cap_type: morality
+    replaces: integrity
+    default: 7
+    min: 0
+    base_cap: 10
+    page: "87-88"

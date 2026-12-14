@@ -10,9 +10,43 @@ module AresMUSH
 
       FIELD_WIDTH ||= LEFT_WIDTH - 6   # tightened spacing
 
+      # CHARACTER SHEET DATA
+      #
+      # Each presenter uses one character-aware stat registry
+      # and one resolver for the entire sheet rendering.
+      #
+      # DESIGN DECISIONS:
+      #
+      # - Use the same calculation engine as dice rolls and
+      #   other mechanical systems.
+      #
+      # - Reuse calculated ratings and derived statistics
+      #   rather than constructing a resolver for every field.
+      #
+      # - A presenter represents a snapshot of the character.
+      #   Create a new presenter when rendering another sheet.
+      #
+      # - Presentation must not modify permanent ratings.
+      #
+      # FORMATTING REQUIREMENT:
+      #
+      # Changes to data retrieval must preserve the existing
+      # fixed-width sheet layout, including column boundaries,
+      # rating alignment, indentation, and intentional spacing.
+      #
+      # Do not change formatting constants merely to accommodate
+      # new mechanical definitions without reviewing the layout.
+
       def initialize(char)
         @char = char
         @data = ChroniclesChar.for_char(char).chronicles || {}
+        @definitions = Chronicles::Stats.all_stats_for(char)
+
+        @resolver = StatResolver.new(
+          @definitions,
+          @data,
+          modifiers: @data["modifiers"] || []
+        )
       end
 
       # ------------------------------------------------------------
@@ -71,16 +105,75 @@ module AresMUSH
       # ------------------------------------------------------------
       # FIELD FORMATTERS
       # ------------------------------------------------------------
+      # FIXED-WIDTH RATING FORMATTING
+      #
+      # Ratings normally occupy two characters. Modified ratings
+      # may require additional space, such as 3(5) or 10(12).
+      #
+      # Longer ratings borrow unused space from the label field
+      # rather than shifting the following fields.
+      #
+      # Examples:
+      #
+      #   Strength:      3
+      #   Strength:   3(5)
+      #
+      # Both fields occupy the same total width.
+      #
+      # Labels are shortened only when necessary to accommodate
+      # the rating. Mechanical values are not silently truncated.
+      #
+      # Preserve the original field widths for unmodified ratings.
+
       def field(label, value, width = FIELD_WIDTH)
-        "#{label.ljust(width)} #{value.to_s.rjust(2)}"
+        format_rating_field(label, value, width)
       end
 
-      def compact_field(label, value, width = 13)   # slightly tighter
-        "#{label.ljust(width)} #{value.to_s.rjust(2)}"
+      def compact_field(label, value, width = 13)
+        format_rating_field(label, value, width)
+      end
+
+      def format_rating_field(label, value, width)
+        rating = value.to_s.rjust(2)
+
+        label_width = width + 2 - rating.length
+
+        if label_width < 1
+          raise ArgumentError, "Rating exceeds available sheet field width: #{value}"
+        end
+
+        label = label.to_s[0, label_width]
+
+        "#{label.ljust(label_width)} #{rating}"
+      end
+
+      # BASE AND CURRENT RATINGS
+      #
+      # Display the base rating by itself when unchanged.
+      # Otherwise display base(current).
+      #
+      # Examples:
+      #
+      #   3       Unmodified rating
+      #   3(5)    Increased rating
+      #   3(1)    Decreased rating
+      #   3(0)    Rating reduced to zero
+      #
+      # Derived statistics use the same resolver as ordinary
+      # statistics, so indirect modifiers appear automatically.
+      #
+      # This method does not apply modifiers or change stored
+      # ratings. It only formats calculated values.
+
+      def display_rating(name)
+        base = @resolver.base(name)
+        current = @resolver.effective(name)
+
+        base == current ? base.to_s : "#{base}(#{current})"
       end
 
       def safe_stat(name, fallback = 0)
-        Chronicles::Stats.get(@char, name) || fallback
+        @definitions.key?(name) ? display_rating(name) : fallback
       end
 
       def truncate(text, width)
@@ -116,19 +209,63 @@ module AresMUSH
       # ------------------------------------------------------------
       # ATTRIBUTES
       # ------------------------------------------------------------
+      # CONFIGURATION-DRIVEN ATTRIBUTES
+      #
+      # Retrieve applicable Attributes from the character's
+      # active mechanical definitions.
+      #
+      # Preserve the established character sheet category order.
+      # Individual Attributes retain their YAML declaration order.
+      #
+      # Additional configured categories appear after the
+      # standard categories without requiring presenter changes.
+      #
+      # The existing attribute_row method remains responsible
+      # for field widths, spacing, and rating alignment.
+
       def attributes_block
-        [
-          section_divider("Attributes"),
-          attribute_row("Mental", %w[intelligence wits resolve]),
-          attribute_row("Physical", %w[strength dexterity stamina]),
-          attribute_row("Social", %w[presence manipulation composure])
-        ]
+        groups = definitions_by_category("attribute")
+
+        preferred_order = %w[mental physical social]
+        order = (preferred_order + groups.keys).uniq
+
+        rows = order.filter_map do |category|
+          next unless groups.key?(category)
+
+          attribute_row(
+            pretty_name(category),
+            groups[category].keys
+          )
+        end
+
+        [section_divider("Attributes")] + rows
+      end
+
+      # Groups active stat definitions by mechanical category.
+      #
+      # The registry preserves configuration declaration order.
+      # This method does not sort, modify, or recalculate traits.
+      #
+      # Reusable by other character sheet sections.
+
+      def definitions_by_category(kind)
+        groups = {}
+
+        @definitions.each do |name, definition|
+          next unless definition["kind"] == kind
+
+          category = definition["category"]
+          groups[category] ||= {}
+          groups[category][name] = definition
+        end
+
+        groups
       end
 
       def attribute_row(label, stats)
         values = stats.map do |s|
           name = pretty_name(s) + ":"
-          val  = Chronicles::Stats.get(@char, s)
+          val  = display_rating(s)
           compact_field(name, val)
         end
 
@@ -164,7 +301,7 @@ module AresMUSH
       # SKILLS
       # ------------------------------------------------------------
       def build_skills
-        skills = Chronicles::Stats.skills
+        skills = definitions_by_category("skill")
 
         lines = []
 
@@ -176,9 +313,9 @@ module AresMUSH
           lines << ""
 
           stats.each do |name, _|
-            val = Chronicles::Stats.get(@char, name)
+            val = display_rating(name)
 
-            lines << "#{pretty_name(name).ljust(FIELD_WIDTH)} #{val.to_s.rjust(2)}"
+            lines << field(pretty_name(name), val)
 
             resolved = Chronicles::Stats.resolve_stat(name, @char)
 
@@ -201,36 +338,40 @@ module AresMUSH
       # ------------------------------------------------------------
       # TRAITS (REORDERED + SPLAT-AWARE)
       # ------------------------------------------------------------
+      # GAME-LINE TRAIT PRESENTATION
+      #
+      # Game-line configuration identifies the primary morality
+      # and supernatural power traits.
+      #
+      # The presenter must not hardcode individual game lines.
+      # Administrators can introduce new templates without
+      # modifying this method.
+      #
+      # Only traits present in the active mechanical registry
+      # are eligible for display.
+      #
+      # Expendable resources are intentionally excluded until
+      # the resource system can provide current and maximum
+      # values rather than misleading default ratings.
+
       def build_traits
-        splat = (@data["splat"] || "").downcase
+        splat = @data["splat"]
 
-        morality = case splat
-        when "mage"
-          "wisdom"
+        template = if Loader.enabled?(splat)
+          Loader.template(splat)
         else
-          "integrity"
+          {}
         end
 
-        resource = case splat
-        when "mage"
-          "mana"
-        else
-          nil
-        end
-
-        power = case splat
-        when "mage"
-          "gnosis"
-        else
-          nil
-        end
+        morality = template["morality_stat"] || "integrity"
+        power = template["power_stat"]
 
         lines = []
 
         # Pools
         lines << field("Health:", safe_stat("health"))
         lines << field("Willpower:", safe_stat("willpower"))
-        lines << field(pretty_name(resource) + ":", safe_stat(resource)) if resource
+
         lines << ""
 
         # Combat
@@ -241,23 +382,28 @@ module AresMUSH
         lines << ""
 
         # Identity
-        lines << field(pretty_name(morality) + ":", safe_stat(morality))
-        lines << field(pretty_name(power) + ":", safe_stat(power)) if power
-        lines << ""
-
-        # Bookkeeping
-        lines << field("Beats:", "____")
-        lines << field("Experiences:", "____")
-        lines << ""
-
-        # Merits / Conditions
-        lines << right_divider("Merits")
-        lines << "Resources 2"
-        lines << "Allies 1"
-        lines << ""
-        lines << right_divider("Conditions")
-        lines << "__________________"
-        lines << "__________________"
+        lines << field(pretty_name(morality) + ":", safe_stat(morality)) if @definitions.key?(morality)
+        lines << field(pretty_name(power) + ":", safe_stat(power)) if power && @definitions.key?(power)
+        # ADDITIONAL CHARACTER SYSTEMS
+        #
+        # Supernatural ratings appear after the primary traits.
+        #
+        # Merits, Conditions, expendable resources, and advancement
+        # balances will be added when their respective systems
+        # provide authoritative character data.
+        #
+        # Do not populate the sheet with fabricated ratings or
+        # balances merely to fill an unimplemented section.
+        #
+        # FUTURE INTEGRATION:
+        #
+        # - Merits: actual purchased ratings and subtypes.
+        # - Conditions: active character Conditions.
+        # - Resources: current and maximum available values.
+        # - Advancement: balances calculated from ledger records.
+        #
+        # All additional sections must preserve the existing
+        # right-column width and field alignment.
 
         lines + splat_traits
       end
@@ -265,11 +411,64 @@ module AresMUSH
       # ------------------------------------------------------------
       # SPLAT EXTENSION POINT
       # ------------------------------------------------------------
-      def splat_traits
-        splat = @data["splat"]
-        return [] if !splat
+      # ADDITIONAL GAME-LINE TRAITS
+      #
+      # Automatically display registered supernatural ratings
+      # that are not already represented in the main sheet.
+      #
+      # Examples include Arcana, Disciplines, and Renown.
+      #
+      # Group headings default to the configured category.
+      # An optional sheet_group property may provide a more
+      # appropriate display heading.
+      #
+      # Declaration order is preserved within each group.
+      #
+      # All fields use the established right-column formatter
+      # so supernatural sections share the existing alignment.
+      #
+      # This method displays ratings, not expendable resources,
+      # purchased Merits, or other specialized character records.
 
-        []
+      def splat_traits
+        groups = {}
+        core = Chronicles::Stats.all_stats
+
+        template = Loader.enabled?(@data["splat"]) ?
+          Loader.template(@data["splat"]) : {}
+
+        primary = [
+          template["morality_stat"],
+          template["power_stat"]
+        ]
+
+        @definitions.each do |name, definition|
+          next if core.key?(name)
+          next if primary.include?(name)
+          next if %w[attribute skill].include?(definition["kind"])
+
+          group = definition["sheet_group"] ||
+            pretty_name(definition["category"])
+
+          groups[group] ||= []
+          groups[group] << name
+        end
+
+        lines = []
+
+        groups.each do |group, names|
+          lines << ""
+          lines << right_divider(truncate(group, RIGHT_WIDTH - 7))
+
+          names.each do |name|
+            lines << field(
+              pretty_name(name) + ":",
+              display_rating(name)
+            )
+          end
+        end
+
+        lines
       end
 
     end

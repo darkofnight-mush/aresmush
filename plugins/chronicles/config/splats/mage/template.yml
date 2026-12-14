@@ -1,0 +1,61 @@
+# ============================================================
+# MAGE: THE AWAKENING
+# ============================================================
+#
+# PURPOSE:
+#
+# Central configuration for the Mage game line.
+#
+# GAME ADMINISTRATOR GUIDE:
+#
+# Set enabled to false if your game does not support Mage.
+# This allows you to disable the game line without deleting
+# its configuration files.
+#
+# Each game line is an independent, optional module.
+# The core Chronicles system must work without any supernatural
+# game lines installed.
+#
+# DIRECTORY GUIDE:
+#
+# stats/       Numeric ratings, including Arcana and Gnosis.
+# identity/    Character selections, such as Paths and Orders.
+# merits/      Mage-specific Merits and their effects.
+# resources/   Expendable resources, such as Mana.
+# powers/      Supernatural abilities and related mechanics.
+#
+# DESIGN DECISIONS:
+#
+# - Game-line-specific settings belong inside this directory,
+#   rather than in the shared Chronicles configuration.
+#
+# - The core engine should discover game-line definitions
+#   automatically rather than hardcoding supported game lines.
+#
+# - Disabling or removing a game line must not automatically
+#   delete existing characters or their stored statistics.
+#
+# - Mechanical traits are identified by their canonical names.
+#   Their actual definitions belong in the appropriate files.
+#
+# CONFIGURATION GUIDE:
+#
+# name:          Full display name of the game line.
+# enabled:       Whether the game line is available.
+# power_stat:    Primary supernatural power rating.
+# morality_stat: Morality or equivalent character trait.
+# resource:      Primary expendable supernatural resource.
+#
+# MODIFY WITH CAUTION:
+#
+# Changing mechanical trait names may break references in
+# character sheets, formulas, and supernatural abilities.
+#
+# ============================================================
+
+name: "Mage: The Awakening"
+enabled: true
+
+power_stat: gnosis
+morality_stat: wisdom
+resource: mana

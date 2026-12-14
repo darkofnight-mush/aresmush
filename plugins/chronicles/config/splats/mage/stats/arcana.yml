@@ -61,5 +61,33 @@ arcana:
     description: "Temporal perception, foresight, and manipulation."
     page: "MtAw p. 131"
 
+# SHARED ARCANA SETTINGS
+#
+# These settings apply to every Arcanum unless an individual
+# definition explicitly overrides them.
+#
+# kind:
+#   Identifies the mechanical classification of the trait.
+#
+# cap_type:
+#   Identifies which advancement rules govern its rating limits.
+#
+# default:
+#   Rating used when a character has no assigned value.
+#
+# min:
+#   Minimum permitted permanent rating.
+#
+# base_cap:
+#   Ordinary rating ceiling before game-line-specific
+#   advancement restrictions or bonuses are applied.
+#
+# These settings do not limit temporary effective ratings.
+# Actual advancement restrictions are handled separately.
+
 metadata:
-  cap_type: "arcana"
+  kind: arcanum
+  cap_type: arcana
+  default: 0
+  min: 0
+  base_cap: 5

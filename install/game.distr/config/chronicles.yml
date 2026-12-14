@@ -1,0 +1,54 @@
+---
+chronicles:
+
+  # ============================================================
+  # CHRONICLES OF DARKNESS CONFIGURATION
+  # ============================================================
+  #
+  # PURPOSE:
+  #
+  # Contains plugin-wide administrative settings and permissions.
+  #
+  # Game-line-specific mechanical configuration belongs under
+  # plugins/chronicles/config/splats/.
+  #
+  # ============================================================
+  # PERMISSIONS
+  # ============================================================
+  #
+  # These permissions integrate with the native Ares role system.
+  # Assign them to appropriate staff roles through Ares.
+  #
+  # Admins automatically possess all permissions through the
+  # existing Ares authorization system.
+  #
+  # manage_abilities:
+  #   Allows staff to manage other characters' mechanical traits.
+  #
+  # view_sheets:
+  #   Allows staff to inspect other characters' private mechanical
+  #   information, including modifier records and history.
+  #
+  # Players do not require these permissions to manage or inspect
+  # their own temporary modifiers.
+  #
+  # DESIGN DECISIONS:
+  #
+  # - Reuse established Ares permission names.
+  # - Do not require FS3 to be installed or enabled.
+  # - Do not introduce a separate Chronicles role system.
+  # - Permission declarations do not automatically grant them
+  #   to any non-admin role.
+  #
+  # FS3 COMPATIBILITY:
+  #
+  # FS3 declares permissions with these same names.
+  # If both configurations remain installed, Ares may list
+  # duplicate declarations in its permission interface.
+  # Both declarations refer to the same role permission.
+  #
+  # ============================================================
+
+  permissions:
+    manage_abilities: "Manage other characters' mechanical traits."
+    view_sheets: "View other characters' mechanical information."

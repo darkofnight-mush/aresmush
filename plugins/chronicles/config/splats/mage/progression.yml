@@ -1,0 +1,65 @@
+# ============================================================
+# MAGE PROGRESSION RULES
+# ============================================================
+#
+# PURPOSE:
+#
+# Defines how a Mage's permanent supernatural power rating
+# affects advancement limits.
+#
+# DESIGN DECISIONS:
+#
+# - Game-line-specific progression rules belong inside their
+#   respective game-line directories.
+#
+# - Attribute and skill base caps are defined in the shared
+#   stat configuration. The bonuses below increase those caps.
+#
+# - Permanent rating limits are distinct from effective ratings.
+#   Spells, Merits, and temporary effects may increase effective
+#   ratings beyond normal advancement limits.
+#
+# - Temporary modifiers to Gnosis should not increase the maximum
+#   permanent rating a character is permitted to purchase.
+#
+# CONFIGURATION GUIDE:
+#
+# stat:
+#   The permanent power rating governing these progression rules.
+#
+# attribute_cap_bonus:
+#   Additional permanent attribute dots permitted at each
+#   specified power rating.
+#
+# skill_cap_bonus:
+#   Additional permanent skill dots permitted at each
+#   specified power rating.
+#
+# Ratings not listed currently provide no additional bonus.
+#
+# DEVELOPMENT STATUS:
+#
+# These tables preserve the preliminary progression rules from
+# the original configuration. They have not yet been verified
+# against the sourcebooks and are not currently enforced.
+#
+# Advancement costs, prerequisites, and Arcana-specific limits
+# will be implemented separately.
+#
+# ============================================================
+
+stat: gnosis
+
+attribute_cap_bonus:
+  6: 1
+  7: 2
+  8: 3
+  9: 4
+  10: 5
+
+skill_cap_bonus:
+  6: 1
+  7: 2
+  8: 3
+  9: 4
+  10: 5

@@ -54,4 +54,6 @@ social:
     page: "CoD p. 63"
 
 metadata:
-  cap: 5
+  base_cap: 5
+  default: 1
+  min: 1

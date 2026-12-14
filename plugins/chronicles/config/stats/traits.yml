@@ -1,0 +1,42 @@
+# ============================================================
+# CORE TRAITS
+# ============================================================
+#
+# Stored secondary traits that are neither attributes nor skills.
+# Defaults apply only when no explicit rating has been stored.
+#
+# DESIGN DECISIONS:
+#
+# - Stored ratings represent permanent, unmodified values.
+#   Merits, supernatural powers, forms, and temporary effects
+#   modify effective ratings through the stat resolver.
+#
+# - Size has no fixed upper cap to accommodate supernatural
+#   creatures and nonstandard character types.
+#
+# - Integrity defaults to 7 for mortals. Supernatural templates
+#   may replace it with their own morality or equivalent trait.
+#
+# INTENTIONAL OMISSIONS:
+#
+# - Health and Willpower maximums belong in derived.yml.
+#   Current values will be managed by the resource system.
+#
+# - Beats and Experiences belong to the advancement system.
+#   Awards, expenditures, conversions, and corrections must
+#   be recorded in an auditable transaction ledger.
+#
+# ============================================================
+
+traits:
+
+  size:
+    description: "The character's physical size."
+    default: 5
+    min: 1
+
+  integrity:
+    description: "The character's psychological integrity."
+    default: 7
+    min: 0
+    base_cap: 10

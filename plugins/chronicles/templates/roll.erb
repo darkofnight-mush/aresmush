@@ -14,44 +14,41 @@
  #
  # ============================================================ -%>
 %lh
+<%# Shared mechanical breakdown for normal and chance rolls.
+    Base ratings, specialties, and modifiers are calculated
+    by RollCmd. This template only formats their values. -%>
+<% base_parts = [] -%>
+<% specialty_summary = [] -%>
+<% (pool_breakdown || []).each do |p| -%>
+<% if p[:type] == :stat -%>
+<% name = p[:name].split('_').map(&:capitalize).join(' ') -%>
+<% component = "#{name} (#{p[:value]})" -%>
+<% else -%>
+<% component = p[:value].to_s -%>
+<% end -%>
+<% if base_parts.empty? -%>
+<% base_parts << (p[:sign] < 0 ? "-#{component}" : component) -%>
+<% else -%>
+<% base_parts << (p[:sign] < 0 ? " - #{component}" : " + #{component}") -%>
+<% end -%>
+<% if p[:specialties] && p[:specialties].any? -%>
+<% names = p[:specialties].map { |x| x.split('_').map(&:capitalize).join(' ') } -%>
+<% bonus = p[:sign] * names.count -%>
+<% specialty_summary << "#{name} #{format('%+d', bonus)} (#{names.join(', ')})" -%>
+<% end -%>
+<% end -%>
 <% if chance_roll -%>
-<%= enactor.name %> rolls <%= pool %> dice (Chance Die):
+<%= enactor.name %> rolls a chance die (Pool: <%= pool %>):
 
 <%# -------------------------
    BUILD BREAKDOWN COMPONENTS
    ------------------------- -%>
-<% base_parts = [] -%>
-<% specialty_summary = [] -%>
-<% has_stats = false -%>
-<% if pool_breakdown && pool_breakdown.any? -%>
-<% pool_breakdown.each do |p| -%>
-<% if p[:type] == :stat -%>
-<% has_stats = true -%>
-<% base_parts << "#{p[:name].capitalize} (#{p[:value]})" -%>
-<% if p[:specialties] && p[:specialties].any? -%>
-<% resolved_specs = p[:specialties] -%>
-<% if resolved_specs.any? -%>
-<% specialty_summary << "#{p[:name].capitalize} +#{resolved_specs.count} (#{resolved_specs.map { |x| x.split('_').map(&:capitalize).join(' ') }.join(', ')})" -%>
-<% end -%>
-<% end -%>
-<% else -%>
-<% end -%>
-<% end -%>
-<% end -%>
-<%# -------------------------
-   OUTPUT BREAKDOWN
-   ------------------------- -%>
-<% if has_stats -%>
-
-Base Pool: <%= base_parts.join(" + ") %>
-<% else -%>
-Base Pool: <%= base_pool %>
-<% end -%>
+Base Pool: <%= base_parts.empty? ? base_pool : base_parts.join %>
 <% if specialty_summary.any? -%>
 Specialties: <%= specialty_summary.join("; ") %>
 <% end -%>
 <% if modifiers && modifiers.any? -%>
-Modifiers: <%= modifiers.map { |m| sign = m[:value] > 0 ? "+#{m[:value]}" : m[:value]; m[:label] ? "#{sign} (#{m[:label]})" : "#{sign}" }.join(", ") %>
+Modifiers: <%= modifiers.map { |m| m[:label] ? "#{format('%+d', m[:value])} (#{m[:label]})" : format('%+d', m[:value]) }.join(", ") %>
 <% end -%>
 <% if comment && !comment.empty? -%>
 Comment: <%= comment %>
@@ -71,42 +68,17 @@ Failure.
 %ld
 %lf
 <% else -%>
-<%= enactor.name %> rolls <%= pool %> dice:
+<%= enactor.name %> rolls <%= pool %> <%= pool == 1 ? "die" : "dice" %>:
 
 <%# -------------------------
    BUILD BREAKDOWN COMPONENTS
    ------------------------- -%>
-<% base_parts = [] -%>
-<% specialty_summary = [] -%>
-<% has_stats = false -%>
-<% if pool_breakdown && pool_breakdown.any? -%>
-<% pool_breakdown.each do |p| -%>
-<% if p[:type] == :stat -%>
-<% has_stats = true -%>
-<% base_parts << "#{p[:name].capitalize} (#{p[:value]})" -%>
-<% if p[:specialties] && p[:specialties].any? -%>
-<% resolved_specs = p[:specialties] -%>
-<% if resolved_specs.any? -%>
-<% specialty_summary << "#{p[:name].capitalize} +#{resolved_specs.count} (#{resolved_specs.map { |x| x.split('_').map(&:capitalize).join(' ') }.join(', ')})" -%>
-<% end -%>
-<% end -%>
-<% else -%>
-<% end -%>
-<% end -%>
-<% end -%>
-<%# -------------------------
-   OUTPUT BREAKDOWN
-   ------------------------- -%>
-<% if has_stats -%>
-Base Pool: <%= base_parts.join(" + ") %>
-<% else -%>
-Base Pool: <%= base_pool %>
-<% end -%>
+Base Pool: <%= base_parts.empty? ? base_pool : base_parts.join %>
 <% if specialty_summary.any? -%>
 Specialties: <%= specialty_summary.join("; ") %>
 <% end -%>
 <% if modifiers && modifiers.any? -%>
-Modifiers: <%= modifiers.map { |m| sign = m[:value] > 0 ? "+#{m[:value]}" : m[:value]; m[:label] ? "#{sign} (#{m[:label]})" : "#{sign}" }.join(", ") %>
+Modifiers: <%= modifiers.map { |m| m[:label] ? "#{format('%+d', m[:value])} (#{m[:label]})" : format('%+d', m[:value]) }.join(", ") %>
 <% end -%>
 <%# --- META --- -%>
 <% tricks = [] -%>

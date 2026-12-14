@@ -106,5 +106,7 @@ social:
     page: "CoD p. 75"
 
 metadata:
-  cap: 5
+  base_cap: 5
+  default: 0
+  min: 0
   specialties: true

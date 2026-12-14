@@ -10,8 +10,25 @@ module AresMUSH
     require_relative "commands/sheet_cmd"
     require_relative "commands/stat_cmd"
     require_relative "commands/stats_cmd"
+
+    # Modifier commands manage temporary mechanical adjustments
+    # and expose their persistent administrative history.
+    require_relative "commands/modify_cmd"
+    require_relative "commands/modifiers_cmd"
+    # Load configuration before the stat engine.
+    # The loader owns YAML definitions and configuration caching.
+    # The stat engine interprets those definitions during gameplay.
+    require_relative "models/loader"
+    # The resolver calculates ratings without modifying stored
+    # character data. Stats provides the character-facing interface.
+    require_relative "models/stat_resolver"
     require_relative "models/stats"
     require_relative "models/chronicles_char"
+
+    # Modifiers manages active adjustments and historical records.
+    # StatResolver applies active modifiers during calculation.
+    # Historical records never affect mechanical calculations.
+    require_relative "models/modifiers"
     require_relative 'models/sheet_presenter'
 
     def self.plugin_dir
@@ -38,6 +55,10 @@ module AresMUSH
 
       when "sheet"
         return SheetCmd
+      when "modify"
+        return ModifyCmd
+      when "modifiers"
+        return ModifiersCmd
       end
 
       return nil

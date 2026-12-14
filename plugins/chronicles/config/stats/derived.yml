@@ -1,11 +1,62 @@
 # ============================================================
-# DERIVED STATS
+# DERIVED STATISTICS
+# ============================================================
 #
-# Calculated from attributes.
-# Stored here for display + future automation.
+# Derived statistics are calculated from other character traits
+# rather than assigned directly during character generation or
+# purchased through advancement.
+#
+# DESIGN DECISIONS:
+#
+# - Base values are calculated using unmodified component traits.
+#
+# - Effective values are calculated using effective component
+#   traits, including applicable supernatural and Merit modifiers.
+#
+# - Modifiers may also affect derived statistics directly.
+#   For example, Fleet of Foot modifies Speed without changing
+#   Strength or Dexterity.
+#
+# - Derived statistics do not inherit attribute or skill caps.
+#   Their values depend on their formulas and active modifiers.
+#
+# CONFIGURATION GUIDE:
+#
+# formula:
+#   The expression used to calculate the statistic.
+#   Supported operations include addition, numeric constants,
+#   references to other statistics, and min(a, b).
+#
+# description:
+#   A player-facing explanation displayed by the stat command.
+#
+# page:
+#   An optional sourcebook page reference.
+#
+# SAFE TO MODIFY:
+#
+# - Descriptions and sourcebook references.
+# - Formulas, when implementing house rules.
+# - Additional derived statistics using supported expressions.
+#
+# MODIFY WITH CAUTION:
+#
+# - Renaming statistics may break references elsewhere.
+# - Formulas must not reference themselves, either directly
+#   or through another derived statistic.
+#
+# INTENTIONAL OMISSIONS:
+#
+# - Health represents maximum health capacity, not damage taken.
+# - Willpower represents maximum Willpower, not available points.
+# - Current resources and damage will be handled separately.
+# - Conditional modifiers belong to the modifier system,
+#   rather than being embedded in these formulas.
+#
 # ============================================================
 
 derived:
+
   defense:
     formula: "min(dexterity, wits) + athletics"
     description: "Ability to avoid attacks."
@@ -13,7 +64,7 @@ derived:
 
   health:
     formula: "stamina + size"
-    description: "Total physical durability."
+    description: "Maximum physical durability."
     page: "CoD p. 171"
 
   initiative:
@@ -25,3 +76,7 @@ derived:
     formula: "strength + dexterity + 5"
     description: "Movement speed per turn."
     page: "CoD p. 161"
+
+  willpower:
+    formula: "resolve + composure"
+    description: "Maximum Willpower capacity."
