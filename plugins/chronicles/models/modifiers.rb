@@ -200,40 +200,53 @@ module AresMUSH
           raise ArgumentError, "A modifier reason is required."
         end
 
-        cc = ChroniclesChar.for_char(char)
-        data = (cc.chronicles || {}).dup
+        ChroniclesChar.mutate(char) do |data|
+          records = data["modifiers"] || []
+          history = data["modifier_log"] || []
 
-        records = (data["modifiers"] || []).map(&:dup)
+          # Allocate an identifier using the saved sequence, active
+          # modifiers, and historical records.
+          #
+          # Historical IDs must be considered because removed
+          # modifiers no longer appear in the active collection.
+          #
+          # This protects against identifier reuse if the sequence
+          # is missing or outdated after manual editing or import.
 
-        # Account for both the saved sequence and existing IDs.
-        # This protects against accidental identifier reuse
-        # when importing or manually editing character data.
+          highest_active_id = records.map do |record|
+            record["id"].to_i
+          end.max || 0
 
-        highest_id = records.map { |record| record["id"].to_i }.max || 0
+          highest_historical_id = history.map do |entry|
+            entry["id"].to_i
+          end.max || 0
 
-        next_id = [
-          data["modifier_sequence"].to_i,
-          highest_id
-        ].max + 1
+          next_id = [
+            data["modifier_sequence"].to_i,
+            highest_active_id,
+            highest_historical_id
+          ].max + 1
 
-        record = {
-          "id" => next_id,
-          "stat" => result[:stat],
-          "operation" => "add",
-          "value" => value,
-          "reason" => reason
-        }
+          record = {
+            "id" => next_id,
+            "stat" => result[:stat],
+            "operation" => "add",
+            "value" => value,
+            "reason" => reason
+          }
 
-        records << record
+          records << record
 
-        data["modifiers"] = records
-        data["modifier_sequence"] = next_id
+          data["modifiers"] = records
+          data["modifier_sequence"] = next_id
 
-        append_log(data, "add", record, actor: actor)
+          append_log(data, "add", record, actor: actor)
 
-        cc.update(chronicles: data)
+          # Return the applied modifier after the shared persistence
+          # interface successfully saves the complete character data.
 
-        record.dup
+          record.dup
+        end
       end
 
       # Removes one modifier by its numeric identifier.
@@ -251,34 +264,39 @@ module AresMUSH
 
         id = identifier.to_i
 
-        cc = ChroniclesChar.for_char(char)
-        data = (cc.chronicles || {}).dup
+        ChroniclesChar.mutate(char) do |data|
+          records = data["modifiers"] || []
 
-        records = (data["modifiers"] || []).map(&:dup)
+          index = records.index do |record|
+            record["id"] == id
+          end
 
-        index = records.index do |record|
-          record["id"] == id
+          unless index
+            raise ArgumentError, "Modifier ##{id} not found."
+          end
+
+          removed = records.delete_at(index)
+
+          data["modifiers"] = records
+
+          # Record the removal in the same pending character update.
+          # The original modifier information remains in history.
+          #
+          # Do not reset or decrement the modifier sequence.
+          # Previously issued identifiers must never be reused.
+
+          append_log(
+            data,
+            "remove",
+            removed,
+            actor: actor,
+            reason: reason
+          )
+
+          # Return the removed modifier after persistence succeeds.
+
+          removed
         end
-
-        unless index
-          raise ArgumentError, "Modifier ##{id} not found."
-        end
-
-        removed = records.delete_at(index)
-
-        data["modifiers"] = records
-
-        append_log(
-          data,
-          "remove",
-          removed,
-          actor: actor,
-          reason: reason
-        )
-
-        cc.update(chronicles: data)
-
-        removed
       end
 
     end

@@ -3,6 +3,7 @@ module AresMUSH
 
     class StatsCmd
       include CommandHandler
+      include CommandSupport
 
       def handle
         grouped = Chronicles::Stats.grouped

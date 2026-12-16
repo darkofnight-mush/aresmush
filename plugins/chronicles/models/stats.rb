@@ -547,23 +547,34 @@ module AresMUSH
         { error: :ambiguous, matches: matches }
       end
 
-      def self.set_specialty(char, stat, name, value)
-        cc = ChroniclesChar.for_char(char)
-        data = cc.chronicles || {}
+      # Add or remove a specialty using the shared persistence interface.
+      #
+      # Specialty normalization and mechanical rules belong here.
+      # Character record retrieval and saving belong to ChroniclesChar.
+      #
+      # Existing behavior is preserved:
+      #
+      # - Positive values activate a specialty.
+      # - Zero or negative values remove a specialty.
+      # - Empty specialty groups are removed.
+      #
+      # Stricter assignment rules and advancement requirements will
+      # be introduced through the mechanical validation system.
 
+      def self.set_specialty(char, stat, name, value)
         name = normalize_specialty(name)
 
-        data["specialties"] ||= {}
-        data["specialties"][stat] ||= {}
+        ChroniclesChar.mutate(char) do |data|
+          data["specialties"] ||= {}
+          data["specialties"][stat] ||= {}
 
-        if value.to_i > 0
-          data["specialties"][stat][name] = 1
-        else
-          data["specialties"][stat].delete(name)
-          data["specialties"].delete(stat) if data["specialties"][stat].empty?
+          if value.to_i > 0
+            data["specialties"][stat][name] = 1
+          else
+            data["specialties"][stat].delete(name)
+            data["specialties"].delete(stat) if data["specialties"][stat].empty?
+          end
         end
-
-        cc.update(chronicles: data)
       end
 
     end

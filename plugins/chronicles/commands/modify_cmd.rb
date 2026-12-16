@@ -53,6 +53,7 @@ module AresMUSH
     class ModifyCmd
 
       include CommandHandler
+      include CommandSupport
 
       attr_accessor :target, :stat_name, :amount,
                     :modifier_id, :reason

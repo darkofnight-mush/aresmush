@@ -3,6 +3,7 @@ module AresMUSH
 
     class SheetCmd
       include CommandHandler
+      include CommandSupport
 
       def handle
         presenter = SheetPresenter.new(enactor)

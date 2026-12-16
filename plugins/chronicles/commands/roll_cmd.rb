@@ -50,6 +50,7 @@ module AresMUSH
 
     class RollCmd
       include CommandHandler
+      include CommandSupport
       
       attr_accessor :pool, :base_pool, :pool_breakdown
       attr_accessor :again_threshold, :difficulty, :exceptional_threshold

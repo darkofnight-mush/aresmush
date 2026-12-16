@@ -5,6 +5,10 @@ module AresMUSH
 
     $:.unshift File.dirname(__FILE__)
 
+    # Shared Chronicles behavior extends the native Ares command
+    # lifecycle without modifying the engine's CommandHandler.
+    require_relative "command_support"
+
     require_relative "commands/roll_cmd"
     require_relative "commands/set_cmd"
     require_relative "commands/sheet_cmd"

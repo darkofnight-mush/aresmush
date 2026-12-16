@@ -56,6 +56,7 @@ module AresMUSH
     class ModifiersCmd
 
       include CommandHandler
+      include CommandSupport
 
       attr_accessor :target
 

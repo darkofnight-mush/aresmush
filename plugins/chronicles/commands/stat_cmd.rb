@@ -3,6 +3,7 @@ module AresMUSH
 
     class StatCmd
       include CommandHandler
+      include CommandSupport
 
       attr_accessor :stat_name
 

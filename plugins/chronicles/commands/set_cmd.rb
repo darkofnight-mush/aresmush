@@ -31,13 +31,14 @@ module AresMUSH
     # - Modify success messages in handle method
     #
     # DO NOT:
-    # - Change the core stat/specialty storage logic
+    # - Bypass the shared character persistence interface
     # - Break the dot notation parsing
     #
     # ============================================================
 
     class SetCmd
       include CommandHandler
+      include CommandSupport
 
       attr_accessor :stat_name, :value
 
@@ -97,7 +98,7 @@ module AresMUSH
       # Core execution:
       # 1. Resolve stat name
       # 2. Handle specialty vs base stat
-      # 3. Update ChroniclesChar data
+      # 3. Persist through the shared mutation interface
       # 4. Send success message
       #
       # ============================================================
@@ -121,11 +122,13 @@ module AresMUSH
           return
         end
 
-        cc = ChroniclesChar.for_char(enactor)
-        data = cc.chronicles || {}
+        # Delegate character persistence to the shared mutation
+        # interface. Mechanical assignment rules remain separate
+        # from the underlying database operations.
 
-        data[key] = value
-        cc.update(chronicles: data)
+        ChroniclesChar.mutate(enactor) do |data|
+          data[key] = value
+        end
 
         client.emit_success("Set #{key} to #{value}.")
       end
