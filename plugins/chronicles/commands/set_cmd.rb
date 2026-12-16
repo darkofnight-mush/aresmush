@@ -27,7 +27,7 @@ module AresMUSH
     # ============================================================
     #
     # SAFE TO MODIFY:
-    # - Add new validation in check method
+    # - Add structural validation in check_assignment
     # - Modify success messages in handle method
     #
     # DO NOT:
@@ -43,51 +43,125 @@ module AresMUSH
       attr_accessor :stat_name, :value
 
       # ============================================================
-      # PARSE ARGS
+      # ARGUMENT PARSING
+      # ============================================================
       #
-      # Breaks command into:
-      # - stat_name (with optional specialty)
-      # - value (integer)
+      # Supported syntax:
       #
-      # Supports dot notation for specialties:
-      #   "Dex" → base stat
-      #   "Firearms.Shooting" → specialty
+      #   set Strength=3
+      #   set Animal Ken=2
+      #   set Brawl.Boxing=1
+      #   set Athletics.Breath Control=1
+      #
+      # Parsing establishes whether an assignment is structurally
+      # valid. It does not determine whether a particular rating
+      # is mechanically permissible.
+      #
+      # DESIGN DECISIONS:
+      #
+      # - Missing arguments must not raise exceptions.
+      # - Values must be complete whole numbers.
+      # - Never silently convert malformed values using to_i.
+      # - Preserve spaces within multiword names.
+      # - Allow no more than one specialty separator.
+      # - Preserve empty components so they can be rejected.
       #
       # ============================================================
 
       def parse_args
-        # Expect syntax: set <stat>=<value>
-        name, val = cmd.args.split("=", 2)
+        @parse_error = nil
+        @base_stat = nil
+        @specialty = nil
+        @resolved_stat = nil
 
-        self.stat_name = name&.strip
-        self.value = val&.strip&.to_i
+        self.stat_name = nil
+        self.value = nil
 
-        parts = self.stat_name.split(".")
-        @base_stat = parts.shift&.downcase
+        raw = cmd.args.to_s.strip
 
-        # Only take ONE specialty (clean + consistent with system)
-        @specialty = parts.any? ? parts.first : nil
+        if raw.empty?
+          @parse_error = "Usage: set <stat>=<value> or set <stat>.<specialty>=<value>"
+          return
+        end
+
+        name, val = raw.split("=", 2)
+
+        self.stat_name = name.to_s.strip
+
+        if stat_name.empty?
+          @parse_error = "A statistic name is required."
+          return
+        end
+
+        if val.nil? || val.strip.empty?
+          @parse_error = "A rating value is required."
+          return
+        end
+
+        # Validate the complete value before converting it.
+        # Signed integers are syntactically valid; rating limits
+        # will be enforced by the mechanical assignment system.
+
+        unless /\A[+-]?\d+\z/.match?(val.strip)
+          @parse_error = "Rating must be a whole number."
+          return
+        end
+
+        self.value = Integer(val.strip, 10)
+
+        # Preserve trailing empty fields so that Brawl. is rejected
+        # rather than interpreted as an ordinary Brawl assignment.
+
+        parts = stat_name.split(".", -1).map(&:strip)
+
+        if parts.size > 2
+          @parse_error = "Use only one specialty separator."
+          return
+        end
+
+        if parts.first.to_s.empty?
+          @parse_error = "A statistic name is required."
+          return
+        end
+
+        if parts.size == 2 && parts.last.empty?
+          @parse_error = "A specialty name is required after the period."
+          return
+        end
+
+        @base_stat = parts.first
+        @specialty = parts[1]
       end
 
       # ============================================================
-      # CHECK
+      # NATIVE COMMAND VALIDATION
+      # ============================================================
       #
-      # Basic validation:
-      # - Required arguments present
-      # - Stat exists and is unambiguous
+      # Ares automatically invokes methods beginning with check_.
+      # A method named only check is not automatically invoked.
+      #
+      # Resolve the statistic once during validation and retain its
+      # canonical key for command execution.
+      #
+      # Return an error string to stop execution, or nil to allow
+      # the native CommandHandler to proceed to handle.
       #
       # ============================================================
 
-      def check
-        return "Usage: set <stat>=<value>" if !stat_name || value.nil?
+      def check_assignment
+        return @parse_error if @parse_error
 
-        result = AresMUSH::Chronicles::Stats.resolve_stat(@base_stat, enactor)
+        result = Chronicles::Stats.resolve_stat(@base_stat, enactor)
 
-        if result[:error] == :not_found
-          return "Sorry, I don't know what stat you mean."
-        elsif result[:error] == :ambiguous
+        if result[:error] == :ambiguous
           return "Ambiguous stat: #{@base_stat} could mean #{result[:matches].join(', ')}"
         end
+
+        if result[:error]
+          return "Stat not found: #{@base_stat}"
+        end
+
+        @resolved_stat = result[:stat]
 
         nil
       end
@@ -96,7 +170,7 @@ module AresMUSH
       # HANDLE
       #
       # Core execution:
-      # 1. Resolve stat name
+      # 1. Use the previously validated canonical stat name
       # 2. Handle specialty vs base stat
       # 3. Persist through the shared mutation interface
       # 4. Send success message
@@ -104,8 +178,7 @@ module AresMUSH
       # ============================================================
 
       def handle
-        result = AresMUSH::Chronicles::Stats.resolve_stat(@base_stat, enactor)
-        key = result[:stat]
+        key = @resolved_stat
 
         if @specialty
           Chronicles::Stats.set_specialty(enactor, key, @specialty, value)

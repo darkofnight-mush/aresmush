@@ -334,26 +334,75 @@ module AresMUSH
       # ------------------------------------------------------------
       # RESOLVE NAME (SAFE + UX FRIENDLY)
       # ------------------------------------------------------------
+      # Resolve a statistic using deterministic matching precedence.
+      #
+      # MATCHING ORDER:
+      #
+      # 1. Exact canonical statistic name.
+      # 2. Exact configured abbreviation.
+      # 3. Unique partial name of at least three characters.
+      #
+      # An exact match must not become ambiguous merely because
+      # another statistic begins with the same characters.
+      #
+      # Spaces are normalized to underscores so multiword names
+      # such as "Animal Ken" resolve to their canonical keys.
+      #
+      # Explicit abbreviations may be shorter than three characters.
+      # The minimum length applies only to inferred partial matches.
+      #
+      # Character-specific definitions are used when a character
+      # is supplied, preserving supernatural template restrictions.
+      #
+      # RETURN VALUES:
+      #
+      #   { stat: "strength" }
+      #   { error: :no_input }
+      #   { error: :invalid_type }
+      #   { error: :not_found }
+      #   { error: :ambiguous, matches: [...] }
+
       def self.resolve_stat(name, char = nil)
-        return { error: :no_input } if !name
+        return { error: :no_input } if name.nil?
         return { error: :invalid_type } unless name.is_a?(String)
 
-        key = name.downcase.strip
+        key = name.downcase.strip.gsub(/\s+/, "_")
+
+        return { error: :no_input } if key.empty?
 
         stats = char ? all_stats_for(char) : all_stats
 
-        matches = stats.select do |stat, data|
-          next false unless stat.is_a?(String)
+        # Exact canonical names always take precedence.
 
-          stat == key ||
-          data["abbrev"]&.downcase == key ||
-          (key.length >= 3 && stat.start_with?(key))
+        return { stat: key } if stats.key?(key)
+
+        # Configured abbreviations take precedence over prefixes.
+        # Duplicate abbreviations remain explicitly ambiguous.
+
+        matches = stats.select do |stat, data|
+          stat.is_a?(String) &&
+            data["abbrev"]&.downcase == key
         end.keys
+
+        return { stat: matches.first } if matches.size == 1
+
+        if matches.size > 1
+          return { error: :ambiguous, matches: matches.sort }
+        end
+
+        # Partial matching is a convenience, not an alternative
+        # to an explicitly configured name or abbreviation.
+
+        return { error: :not_found } if key.length < 3
+
+        matches = stats.keys.select do |stat|
+          stat.is_a?(String) && stat.start_with?(key)
+        end
 
         return { stat: matches.first } if matches.size == 1
         return { error: :not_found } if matches.empty?
 
-        { error: :ambiguous, matches: matches }
+        { error: :ambiguous, matches: matches.sort }
       end
 
       # ------------------------------------------------------------

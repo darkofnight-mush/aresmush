@@ -7,33 +7,73 @@ module AresMUSH
 
       attr_accessor :stat_name
 
+      # ============================================================
+      # STAT LOOKUP VALIDATION
+      # ============================================================
+      #
+      # Supports canonical names, configured abbreviations,
+      # unique partial names, and multiword statistic names.
+      #
+      # Examples:
+      #
+      #   stat Strength
+      #   stat str
+      #   stat Animal Ken
+      #
+      # Ares invokes check_stat automatically before handle.
+      #
+      # Resolve the requested statistic during validation and
+      # retain its definition for display. Invalid requests
+      # must never reach the command's output stage.
+      #
+      # Character-specific definitions determine which statistics
+      # are available to the requesting character.
+      #
+      # ============================================================
+
       def parse_args
-        self.stat_name = cmd.args&.strip
+        self.stat_name = cmd.args.to_s.strip
+
+        @resolved_stat = nil
+        @stat_data = nil
       end
 
-      def check
-        return "Which stat?" if !stat_name
+      def check_stat
+        return "Which stat? Usage: stat <name>" if stat_name.empty?
 
         result = Chronicles::Stats.resolve_stat(stat_name, enactor)
 
-        return "Stat not found." if result[:error] == :not_found
-        return "Did you mean: #{result[:matches].join(', ')}?" if result[:error] == :ambiguous
+        if result[:error] == :ambiguous
+          return "Did you mean: #{result[:matches].join(', ')}?"
+        end
+
+        if result[:error]
+          return "Stat not found: #{stat_name}"
+        end
+
+        @resolved_stat = result[:stat]
+        @stat_data = Chronicles::Stats.get_stat(@resolved_stat, enactor)
+
+        return "Stat not found: #{stat_name}" unless @stat_data
 
         nil
       end
 
+      # Display the previously validated statistic definition.
+      #
+      # Reference formatting remains independent of validation
+      # so additional metadata can be introduced without changing
+      # the command's argument handling.
+
       def handle
-        result = Chronicles::Stats.resolve_stat(stat_name, enactor)
+        name = @resolved_stat
+        stat_data = @stat_data
 
-        return client.emit("Stat not found.") if result[:error] == :not_found
-        return client.emit("Did you mean: #{result[:matches].join(', ')}?") if result[:error] == :ambiguous
+        # Convert canonical storage keys into readable display names.
+        # Use the same formatting convention as the stats command.
+        display_name = name.split("_").map(&:capitalize).join(" ")
 
-        name = result[:stat]
-        stat_data = Chronicles::Stats.get_stat(name, enactor)
-
-        return client.emit("Stat not found.") if !name || !stat_data
-
-        client.emit "#{name.titleize}"
+        client.emit display_name
         client.emit "Category: #{stat_data['category']}"
 
         if stat_data['abbrev']
