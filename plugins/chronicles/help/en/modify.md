@@ -5,7 +5,7 @@ summary: Apply and remove persistent character stat modifiers.
 
 # Modify
 
-The modify command manages persistent bonuses and penalties
+The `sheet/modify` command manages persistent bonuses and penalties
 to character statistics.
 
 Persistent modifiers represent ongoing mechanical effects,
@@ -14,18 +14,35 @@ Merits, and other circumstances that alter character ratings.
 
 Modifiers do not change permanent character statistics.
 
+Administrative overrides are a separate mechanical system.
+
+An override establishes a replacement base rating, while
+a modifier adjusts the effective rating.
+
+Modifiers may affect statistics with active administrative
+overrides without changing those overrides.
+
+See [Administrative Overrides](/help/overrides).
+
+## Legacy Commands
+
+| Primary command | Legacy command |
+| --- | --- |
+| `sheet/modify` | `modify` |
+| `sheet/unmodify` | `modify/remove` |
+
 ## Applying Modifiers
 
 Syntax:
 
-`modify <character>/<stat>=<value>/<reason>`
+`sheet/modify <character>/<stat>=<value>/<reason>`
 
 Examples:
 
-- `modify Deviant/Strength=+2/Honing the Form (Life 2)`
-- `modify Deviant/Size=+1/Giant`
-- `modify Deviant/Defense=-2/Injury`
-- `modify Deviant/Dexterity=-1/Restrictive clothing`
+- `sheet/modify Deviant/Strength=+2/Honing the Form (Life 2)`
+- `sheet/modify Deviant/Size=+1/Giant`
+- `sheet/modify Deviant/Defense=-2/Injury`
+- `sheet/modify Deviant/Dexterity=-1/Restrictive clothing`
 
 Positive values increase ratings. Negative values decrease
 ratings.
@@ -46,7 +63,7 @@ Example:
     Applied modifier #1 to Deviant:
     Strength +2 (Honing the Form (Life 2)).
 
-Use `modifiers` to view active modifiers and their IDs.
+Use `sheet/modifiers` to view active modifiers and their IDs.
 
 Modifier IDs are not reused during ordinary character
 management, even after a modifier has been removed.
@@ -55,17 +72,17 @@ management, even after a modifier has been removed.
 
 Syntax:
 
-`modify/remove <character>=<id>`
+`sheet/unmodify <character>=<id>`
 
 An optional removal reason may also be supplied:
 
-`modify/remove <character>=<id>/<reason>`
+`sheet/unmodify <character>=<id>/<reason>`
 
 Examples:
 
-- `modify/remove Deviant=1`
-- `modify/remove Deviant=1/Spell ended`
-- `modify/remove Deviant=2/Equipment removed`
+- `sheet/unmodify Deviant=1`
+- `sheet/unmodify Deviant=1/Spell ended`
+- `sheet/unmodify Deviant=2/Equipment removed`
 
 Removing a modifier ends its mechanical effect immediately.
 

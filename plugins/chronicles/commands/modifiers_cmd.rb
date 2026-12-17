@@ -57,6 +57,7 @@ module AresMUSH
 
       include CommandHandler
       include CommandSupport
+      include DisplayFormatting
 
       attr_accessor :target
 
@@ -76,10 +77,16 @@ module AresMUSH
       end
 
       def check_syntax
-        return nil unless cmd.switch
-        return nil if cmd.switch_is?("log")
+        valid = if cmd.root == "sheet"
+          cmd.switch_is?("modifiers") || cmd.switch_is?("modlog")
+        else
+          cmd.root == "modifiers" &&
+            (cmd.switch.nil? || cmd.switch_is?("log"))
+        end
 
-        "Unknown modifiers switch: #{cmd.switch}"
+        return nil if valid
+
+        "Unknown modifier inspection command: #{cmd.root_plus_switch}"
       end
 
       def handle
@@ -92,7 +99,7 @@ module AresMUSH
             next
           end
 
-          if cmd.switch_is?("log")
+          if showing_history?
             client.emit render_history(model)
           else
             client.emit render_active(model)
@@ -101,6 +108,15 @@ module AresMUSH
       end
 
       private
+
+      # Both command forms invoke the same history display.
+      def showing_history?
+        if cmd.root == "sheet"
+          cmd.switch_is?("modlog")
+        else
+          cmd.switch_is?("log")
+        end
+      end
 
       # Native Ares permissions determine whether the
       # invoking character may inspect another character.
@@ -132,7 +148,7 @@ module AresMUSH
             "ID", "Statistic", "Modifier", "Reason"
           )
 
-          lines << "-" * TOTAL_WIDTH
+          lines << themed_divider
 
           records.each do |record|
             lines.concat(active_row(record))
@@ -281,15 +297,11 @@ module AresMUSH
       end
 
       def heading(text)
-        label = "[ #{text} ]"
-
-        return label if label.length >= TOTAL_WIDTH
-
-        label.center(TOTAL_WIDTH, "=")
+        themed_heading(text)
       end
 
       def footer
-        "=" * TOTAL_WIDTH
+        themed_footer
       end
 
       # Wrap text without discarding content.

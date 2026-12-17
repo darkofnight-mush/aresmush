@@ -85,6 +85,59 @@ module AresMUSH
         @data[key]
       end
 
+      # ADMINISTRATIVE BASE OVERRIDES
+      #
+      # Overrides replace ordinary base ratings or formulas without
+      # changing the underlying stored character statistics.
+      #
+      # Clearing an override restores ordinary resolution.
+      # Applicable mechanical modifiers continue to affect the
+      # overridden rating.
+      #
+      # Zero is a valid override.
+      #
+      # Authorization and mechanical validation belong to the
+      # assignment system rather than the resolver.
+
+      def administrative_override(key)
+        records = @data["admin_overrides"] || {}
+        record = records[key]
+
+        return nil unless record
+
+        Integer(record.fetch("value"))
+      end
+
+      # NORMAL BASE INSPECTION
+      #
+      # Calculates a statistic's base rating as though its own
+      # administrative override had been removed.
+      #
+      # Other administrative overrides remain in effect.
+      #
+      # This is a read-only preview of selective override removal.
+      # It must not change character data or the current resolver's
+      # cached calculations.
+      #
+      # Used by administrative override inspection and character
+      # sheet presentation.
+
+      def normal_base(key)
+        records = @data["admin_overrides"] || {}
+
+        return base(key) unless records.key?(key)
+
+        remaining = records.reject do |name, record|
+          name == key
+        end
+
+        ordinary_data = @data.merge(
+          "admin_overrides" => remaining
+        )
+
+        self.class.new(@definitions, ordinary_data).base(key)
+      end
+
       def base(key)
         resolve(key, :base, [])
       end
@@ -214,7 +267,15 @@ module AresMUSH
 
         return @cache[cache_key] if @cache.key?(cache_key)
 
-        if definition["formula"]
+        # An explicit administrative override takes precedence over
+        # ordinary permanent ratings, defaults, and formulas.
+        # Effective modifiers are still applied below.
+
+        override = administrative_override(key)
+
+        if !override.nil?
+          value = override
+        elsif definition["formula"]
           value = evaluate_formula(
             definition["formula"],
             mode,

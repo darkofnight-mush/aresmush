@@ -9,6 +9,9 @@ module AresMUSH
     # lifecycle without modifying the engine's CommandHandler.
     require_relative "command_support"
 
+    # Shared presentation uses the native Ares skin.
+    require_relative "display_formatting"
+
     require_relative "commands/roll_cmd"
     require_relative "commands/set_cmd"
     require_relative "commands/sheet_cmd"
@@ -19,6 +22,9 @@ module AresMUSH
     # and expose their persistent administrative history.
     require_relative "commands/modify_cmd"
     require_relative "commands/modifiers_cmd"
+
+    # Administrative override inspection and selective clearing.
+    require_relative "commands/overrides_cmd"
     # Load configuration before the stat engine.
     # The loader owns YAML definitions and configuration caching.
     # The stat engine interprets those definitions during gameplay.
@@ -33,6 +39,11 @@ module AresMUSH
     # StatResolver applies active modifiers during calculation.
     # Historical records never affect mechanical calculations.
     require_relative "models/modifiers"
+
+    # Administrative overrides preserve underlying base ratings.
+    # Assignment validation enforces configured mechanical limits.
+    require_relative "models/overrides"
+    require_relative "models/assignments"
     require_relative 'models/sheet_presenter'
 
     def self.plugin_dir
@@ -58,7 +69,32 @@ module AresMUSH
         return SetCmd
 
       when "sheet"
-        return SheetCmd
+        # The sheet namespace provides the primary interface for
+        # character inspection and mechanical administration.
+        #
+        # Each operation retains its own command handler, validation,
+        # authorization, and underlying mechanical service.
+        #
+        # Legacy standalone commands remain supported.
+
+        case cmd.switch
+        when "set", "override"
+          return SetCmd
+
+        when "overrides", "clear"
+          return OverridesCmd
+
+        when "modify", "unmodify"
+          return ModifyCmd
+
+        when "modifiers", "modlog"
+          return ModifiersCmd
+
+        else
+          # Ordinary sheet viewing and unsupported switches are
+          # handled by SheetCmd's native command validation.
+          return SheetCmd
+        end
       when "modify"
         return ModifyCmd
       when "modifiers"

@@ -63,6 +63,8 @@ metadata:
 supernatural:
 
   gnosis:
+    absolute_min: 1
+    absolute_max: 10
     name: "Gnosis"
     description: "A Mage's intuitive understanding of reality and capacity to exercise Supernal magic."
     kind: power
@@ -73,6 +75,7 @@ supernatural:
     page: "84-86"
 
   wisdom:
+    absolute_max: 10
     name: "Wisdom"
     description: "A Mage's judgment, restraint, and awareness of the consequences of using magic."
     kind: morality

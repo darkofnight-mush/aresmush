@@ -5,16 +5,30 @@ summary: View active character modifiers and historical modifier changes.
 
 # Modifiers
 
-The modifiers command displays persistent mechanical
+The `sheet/modifiers` command displays persistent mechanical
 adjustments and their historical records.
+
+Administrative overrides are not listed as modifiers.
+
+Use `sheet/overrides` to inspect administrative exceptions
+to normal base ratings.
+
+## Legacy Commands
+
+| Primary command | Legacy command |
+| --- | --- |
+| `sheet/modifiers` | `modifiers` |
+| `sheet/modlog` | `modifiers/log` |
+
+Both forms display the same records and history.
 
 ## Active Modifiers
 
 Syntax:
 
-`modifiers`
+`sheet/modifiers`
 
-`modifiers <character>`
+`sheet/modifiers <character>`
 
 Without a character name, the command displays your
 own active modifiers.
@@ -37,7 +51,7 @@ Use the modifier ID when removing an active modifier.
 
 Example:
 
-`modify/remove Deviant=2/Effect ended`
+`sheet/unmodify Deviant=2/Effect ended`
 
 Only currently active modifiers appear in this display.
 
@@ -45,9 +59,9 @@ Only currently active modifiers appear in this display.
 
 Syntax:
 
-`modifiers/log`
+`sheet/modlog`
 
-`modifiers/log <character>`
+`sheet/modlog <character>`
 
 The modifier log displays recorded additions and removals,
 including modifiers that are no longer active.
@@ -82,8 +96,8 @@ The two displays serve different purposes.
 
 | Command | Information |
 | --- | --- |
-| `modifiers` | Currently active mechanical adjustments. |
-| `modifiers/log` | Complete recorded history of additions and removals. |
+| `sheet/modifiers` | Currently active mechanical adjustments. |
+| `sheet/modlog` | Complete recorded history of additions and removals. |
 
 Historical modifiers do not continue affecting character
 statistics after they have been removed.
@@ -119,4 +133,5 @@ create an active modifier or a modifier history entry.
 - [Managing Modifiers](/help/modify)
 - [Dice Rolling](/help/roll)
 - [Character Sheets](/help/sheet)
+- [Administrative Overrides](/help/overrides)
 - [Chronicles of Darkness](/help/chronicles)

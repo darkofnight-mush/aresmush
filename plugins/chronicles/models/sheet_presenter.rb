@@ -2,6 +2,7 @@ module AresMUSH
   module Chronicles
 
     class SheetPresenter
+      include DisplayFormatting
 
       TOTAL_WIDTH ||= 78
       LEFT_WIDTH  ||= 30
@@ -62,6 +63,7 @@ module AresMUSH
           "",
           *skills_and_traits_block,
           "",
+          *administrative_overrides_block,
           footer
         ]
       end
@@ -69,37 +71,108 @@ module AresMUSH
       # ------------------------------------------------------------
       # HEADER / FOOTER
       # ------------------------------------------------------------
+      # ============================================================
+      # ADMINISTRATIVE OVERRIDE PRESENTATION
+      # ============================================================
+      #
+      # Administrative overrides replace normal base ratings.
+      #
+      # Mechanical modifiers remain a separate system and are
+      # represented by the existing base(effective) notation.
+      #
+      # This section identifies active administrative exceptions
+      # and the normal ratings that selective clearing restores.
+      #
+      # DESIGN DECISIONS:
+      #
+      # - Omit the section when no overrides exist.
+      # - Reuse the presenter's character data and resolver.
+      # - Do not include effective ratings or temporary modifiers.
+      # - Include obsolete overrides for administrative review.
+      # - Preserve established character sheet formatting.
+      # - Leave attribution and timestamps to sheet/overrides.
+      # - Never modify character data during presentation.
+      #
+      # ============================================================
+
+      def administrative_overrides_block
+        records = @data["admin_overrides"] || {}
+
+        return [] if records.empty?
+
+        row_format = "%-38s %18s %20s"
+
+        lines = [
+          section_divider("Administrative Overrides"),
+          "",
+          format(
+            row_format,
+            "Statistic",
+            "Normal Rating",
+            "Override"
+          ),
+          themed_divider
+        ]
+
+        records.sort_by { |key, record| key }.each do |key, record|
+          name = pretty_name(key)
+
+          normal = if @definitions.key?(key)
+            @resolver.normal_base(key)
+          else
+            name += " (unavailable)"
+            "--"
+          end
+
+          lines << format(
+            row_format,
+            name,
+            normal,
+            record["value"]
+          )
+        end
+
+        lines << ""
+
+        lines
+      end
+
       def header
-        "[ CHARACTER SHEET ]".center(TOTAL_WIDTH, "=")
+        themed_heading("CHARACTER SHEET")
       end
 
       def footer
-        "=" * TOTAL_WIDTH
+        themed_footer
       end
 
       # ------------------------------------------------------------
       # DIVIDERS (NEW)
       # ------------------------------------------------------------
       def section_divider(title)
-        text = "--[ #{title} ]"
-        "#{text}#{'-' * (TOTAL_WIDTH - text.length)}"
+        themed_segment(title, width: TOTAL_WIDTH, leading: 2)
       end
 
       def dual_divider(left, right)
-        left_text  = "--[ #{left} ]"
-        right_text = "[ #{right} ]"
+        # The first title occupies the left column and the gap.
+        # The second title begins at the established right boundary.
 
-        right_start = LEFT_WIDTH + GAP
+        left_section = themed_segment(
+          left,
+          width: LEFT_WIDTH + GAP,
+          leading: 2
+        )
 
-        left_section = left_text + "-" * (right_start - left_text.length)
-        remaining = TOTAL_WIDTH - left_section.length - right_text.length
+        right_section = themed_segment(
+          right,
+          width: RIGHT_WIDTH,
+          leading: 0
+        )
 
-        "#{left_section}#{right_text}#{'-' * remaining}"
+        left_section + right_section
       end
 
       def right_divider(title)
-        text = "--[ #{title} ]"
-        "#{text}#{'-' * (RIGHT_WIDTH - text.length)}"
+        themed_segment(title, width: RIGHT_WIDTH, leading: 2)
       end
 
       # ------------------------------------------------------------
@@ -276,22 +349,34 @@ module AresMUSH
       # SKILLS + TRAITS (SIDE-BY-SIDE)
       # ------------------------------------------------------------
       def skills_and_traits_block
-        left  = build_skills
+        left = build_skills
         right = build_traits
 
         max = [left.length, right.length].max
 
-        left  += [""] * (max - left.length)
+        left += [""] * (max - left.length)
         right += [""] * (max - right.length)
 
         lines = []
         lines << dual_divider("Skills", "Other Traits")
 
         left.zip(right).each do |l, r|
-          l = truncate(l, LEFT_WIDTH)
-          r = truncate(r, RIGHT_WIDTH)
+          # The left column always contains ordinary text.
 
-          lines << "#{l.ljust(LEFT_WIDTH)}#{' ' * GAP}#{r.ljust(RIGHT_WIDTH)}"
+          left_field = truncate(l, LEFT_WIDTH).ljust(LEFT_WIDTH)
+
+          # Apply section colors after determining column geometry.
+          #
+          # Colored headings already occupy RIGHT_WIDTH visible
+          # characters and must not be truncated or padded again.
+
+          right_field = if r.is_a?(Hash) && r.key?(:section_title)
+            right_divider(r[:section_title])
+          else
+            truncate(r, RIGHT_WIDTH).ljust(RIGHT_WIDTH)
+          end
+
+          lines << "#{left_field}#{' ' * GAP}#{right_field}"
         end
 
         lines
@@ -458,7 +543,9 @@ module AresMUSH
 
         groups.each do |group, names|
           lines << ""
-          lines << right_divider(truncate(group, RIGHT_WIDTH - 7))
+          # Keep section headings as structured presentation data.
+          # Apply skin formatting only after column alignment.
+          lines << { section_title: group }
 
           names.each do |name|
             lines << field(

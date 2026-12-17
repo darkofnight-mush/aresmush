@@ -18,13 +18,33 @@ mechanical modifiers, and dice rolls.
 | --- | --- |
 | `stats` | List available Attributes and Skills. |
 | `stat <name>` | Look up information about a statistic. |
-| `set <stat>=<value>` | Assign a character stat rating. |
-| `set <stat>.<specialty>=1` | Add a specialty. |
-| `set <stat>.<specialty>=0` | Remove a specialty. |
+| `sheet/set <stat>=<value>` | Assign a character stat rating. |
+| `sheet/set <stat>.<specialty>=1` | Add a specialty. |
+| `sheet/set <stat>.<specialty>=0` | Remove a specialty. |
 | `sheet` | View your character sheet. |
+| `sheet <character>` | View another character's sheet with permission. |
 
 Stat names are case-insensitive. Abbreviations and
 unambiguous partial names may be used.
+
+## Administrative Overrides
+
+| Command | Description |
+| --- | --- |
+| `sheet/override <stat>=<value>` | Establish an administrative override. |
+| `sheet/override <character>/<stat>=<value>` | Override another character's statistic. |
+| `sheet/overrides` | View your active overrides. |
+| `sheet/overrides <character>` | Inspect another character's overrides with permission. |
+| `sheet/clear <stat>` | Selectively clear an override. |
+| `sheet/clear <character>/<stat>` | Clear another character's override. |
+
+Applying and clearing overrides require the `manage_abilities`
+permission.
+
+Overrides replace ordinary base ratings without destroying
+the underlying character statistic or formula.
+
+See [Administrative Overrides](/help/overrides).
 
 ## Dice Rolling
 
@@ -46,24 +66,31 @@ Examples:
 
 | Command | Description |
 | --- | --- |
-| `modify <character>/<stat>=<value>/<reason>` | Apply a persistent modifier. |
-| `modify/remove <character>=<id>` | Remove an active modifier. |
-| `modify/remove <character>=<id>/<reason>` | Remove a modifier with an explanation. |
-| `modifiers` | View your active modifiers. |
-| `modifiers <character>` | View a character's active modifiers. |
-| `modifiers/log` | View your modifier history. |
-| `modifiers/log <character>` | View a character's modifier history. |
+| `sheet/modify <character>/<stat>=<value>/<reason>` | Apply a persistent modifier. |
+| `sheet/unmodify <character>=<id>` | Remove an active modifier. |
+| `sheet/unmodify <character>=<id>/<reason>` | Remove a modifier with an explanation. |
+| `sheet/modifiers` | View your active modifiers. |
+| `sheet/modifiers <character>` | View a character's active modifiers. |
+| `sheet/modlog` | View your modifier history. |
+| `sheet/modlog <character>` | View a character's modifier history. |
 
 Managing or viewing another character's modifiers requires
 the appropriate permissions.
 
 ## Understanding Character Ratings
 
-The character mechanics system distinguishes between base
-and effective ratings.
+The character mechanics system distinguishes between stored,
+normal, base, and effective ratings.
 
-A base rating represents a character's unmodified statistic.
-An effective rating includes applicable active modifiers.
+| Rating | Meaning |
+| --- | --- |
+| Stored | An explicitly assigned permanent statistic. |
+| Normal | The base rating without that statistic's own administrative override. |
+| Base | The resolved rating before mechanical modifiers, including administrative overrides. |
+| Effective | The resolved rating after applicable mechanical modifiers. |
+
+Administrative overrides replace base ratings.
+Persistent modifiers adjust effective ratings.
 
 Character sheets display modified ratings as base(current).
 
@@ -86,7 +113,7 @@ explicitly removed.
 
 Example:
 
-`modify Deviant/Strength=+2/Honing the Form (Life 2)`
+`sheet/modify Deviant/Strength=+2/Honing the Form (Life 2)`
 
 Persistent modifiers automatically affect applicable dice
 rolls. They do not need to be entered again when rolling.
@@ -94,11 +121,28 @@ rolls. They do not need to be entered again when rolling.
 All successful persistent modifier additions and removals
 are retained in the character's modifier history.
 
+## Legacy Command Aliases
+
+The sheet command family is the primary character management
+interface. Existing standalone commands remain supported.
+
+| Primary command | Legacy command |
+| --- | --- |
+| `sheet/set` | `set` |
+| `sheet/override` | `set/force` |
+| `sheet/modify` | `modify` |
+| `sheet/unmodify` | `modify/remove` |
+| `sheet/modifiers` | `modifiers` |
+| `sheet/modlog` | `modifiers/log` |
+
+Both forms use the same mechanical and authorization systems.
+
 ## Related Help
 
 ### Character Management
 
 - [Setting Stats](/help/set)
+- [Administrative Overrides](/help/overrides)
 - [Stat Lookup](/help/stats)
 - [Character Sheets](/help/sheet)
 

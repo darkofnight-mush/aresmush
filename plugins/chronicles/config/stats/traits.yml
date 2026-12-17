@@ -31,11 +31,14 @@
 traits:
 
   size:
+    assignable: false
+    absolute_min: 1
     description: "The character's physical size."
     default: 5
     min: 1
 
   integrity:
+    absolute_max: 10
     description: "The character's psychological integrity."
     default: 7
     min: 0

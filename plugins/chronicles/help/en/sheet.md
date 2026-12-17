@@ -12,19 +12,30 @@ aliases:
 
 Displays your character's Chronicles of Darkness character sheet.
 
-The sheet currently displays your own character's information,
-including applicable game-line statistics, Attributes, Skills,
-specialties, and derived statistics.
+The sheet displays applicable game-line statistics, Attributes,
+Skills, specialties, derived statistics, and any active
+administrative overrides.
+
+Use `sheet me` to explicitly view your own sheet.
+
+Use `sheet <character>` to inspect another character's sheet.
+
+Viewing another character's sheet requires the native
+`view_sheets` permission.
+
+Permission to edit another character does not independently
+grant permission to inspect their complete character sheet.
 
 ## Understanding Ratings
 
-The character mechanics system distinguishes between three
+The character mechanics system distinguishes between four
 types of statistical values:
 
 | Rating | Meaning |
 | --- | --- |
 | Stored | A rating explicitly assigned to your character. |
-| Base | The unmodified rating, including applicable defaults and formulas. |
+| Normal | The base rating without that statistic's own administrative override. |
+| Base | The resolved rating before mechanical modifiers, including administrative overrides. |
 | Effective | The rating after applicable mechanical modifiers. |
 
 The character sheet displays the base and effective ratings.
@@ -49,6 +60,33 @@ not the amount of the modifier.
 For example, `3(5)` represents an increase of two points,
 not five.
 
+## Administrative Overrides
+
+Administrative overrides replace a statistic's normal base
+rating without changing its underlying permanent rating.
+
+For example, a character with stored Strength 2 and an
+administrative Strength override of 6 has base Strength 6.
+
+If an active modifier grants another +2 Strength, the sheet
+displays Strength as `6(8)`.
+
+The Administrative Overrides section lists active overrides
+separately at the bottom of the character sheet.
+
+    Statistic                      Normal Rating       Override
+    -----------------------------------------------------------
+    Strength                                   2              6
+
+This section does not include temporary mechanical modifiers.
+
+It is omitted when the character has no active overrides.
+
+Use `sheet/overrides` to inspect additional administrative
+information, including attribution and timestamps.
+
+See [Administrative Overrides](/help/overrides).
+
 ## Persistent Modifiers
 
 Persistent modifiers temporarily alter effective character
@@ -56,7 +94,7 @@ statistics without changing their base ratings.
 
 For example:
 
-`modify Deviant/Strength=+2/Honing the Form (Life 2)`
+`sheet/modify Deviant/Strength=+2/Honing the Form (Life 2)`
 
 A character with base Strength 3 would display Strength
 as `3(5)` while this modifier remains active.
@@ -64,14 +102,14 @@ as `3(5)` while this modifier remains active.
 Removing the modifier restores the effective rating,
 subject to any other active modifiers.
 
-Use `modifiers` to inspect the adjustments currently
+Use `sheet/modifiers` to inspect the adjustments currently
 affecting your character.
 
-Use `modifiers/log` to review their historical records.
+Use `sheet/modlog` to review their historical records.
 
 If multiple modifiers cancel each other out, the sheet
 displays only the unchanged rating. The individual
-adjustments remain visible through the modifiers command.
+adjustments remain visible through `sheet/modifiers`.
 
 ## Derived Statistics
 
@@ -152,19 +190,24 @@ do not change the character sheet.
 | Command | Description |
 | --- | --- |
 | `sheet` | View your character sheet. |
+| `sheet <character>` | View another character's sheet with permission. |
+| `sheet/override <stat>=<value>` | Establish an administrative override. |
+| `sheet/overrides` | View active administrative overrides. |
+| `sheet/clear <stat>` | Selectively clear an administrative override. |
 | `stats` | List available Attributes and Skills. |
 | `stat <name>` | Look up a stat definition. |
-| `set <stat>=<value>` | Assign a stat rating. |
-| `modify <character>/<stat>=<value>/<reason>` | Apply a persistent modifier. |
-| `modify/remove <character>=<id>` | Remove a persistent modifier. |
-| `modifiers` | View active modifiers. |
-| `modifiers/log` | View modifier history. |
+| `sheet/set <stat>=<value>` | Assign a stat rating. |
+| `sheet/modify <character>/<stat>=<value>/<reason>` | Apply a persistent modifier. |
+| `sheet/unmodify <character>=<id>` | Remove a persistent modifier. |
+| `sheet/modifiers` | View active modifiers. |
+| `sheet/modlog` | View modifier history. |
 | `roll <dice pool>` | Roll using character statistics. |
 
 ## Related Help
 
 - [Chronicles of Darkness](/help/chronicles)
 - [Setting Stats](/help/set)
+- [Administrative Overrides](/help/overrides)
 - [Stat Lookup](/help/stats)
 - [Dice Rolling](/help/roll)
 - [Managing Modifiers](/help/modify)

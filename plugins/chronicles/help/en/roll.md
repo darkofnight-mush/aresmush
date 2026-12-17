@@ -136,6 +136,29 @@ Invalid:
 Malformed brackets produce a diagnostic message explaining
 the problem, its location, and how to correct it.
 
+## Administrative Overrides
+
+Dice rolls automatically account for active administrative
+overrides when resolving character statistics.
+
+An overridden rating becomes the statistic's resolved base
+rating rather than a separate dice bonus or penalty.
+
+Applicable persistent modifiers are then included in the
+effective rating.
+
+For example, if a character has stored Strength 2,
+an administrative Strength override of 6, and an active
++2 Strength modifier, the effective Strength is 8.
+
+The roll uses base Strength 6 and reports the applicable
++2 mechanical modifier separately.
+
+Do not manually add an administrative override or persistent
+modifier to a dice pool that already incorporates it.
+
+See [Administrative Overrides](/help/overrides).
+
 ## Persistent Character Modifiers
 
 Persistent modifiers represent ongoing changes to character

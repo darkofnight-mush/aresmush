@@ -61,7 +61,7 @@ module AresMUSH
       def parse_args
         left, right = cmd.args.to_s.split("=", 2)
 
-        if cmd.switch_is?("remove")
+        if removing?
           self.target = left.to_s.strip
 
           id, explanation = right.to_s.split("/", 2)
@@ -85,19 +85,24 @@ module AresMUSH
       # names, numeric adjustments, and modifier identifiers.
 
       def check_syntax
-        if cmd.switch && !cmd.switch_is?("remove")
-          return "Unknown modify switch: #{cmd.switch}"
+        valid = if cmd.root == "sheet"
+          cmd.switch_is?("modify") || cmd.switch_is?("unmodify")
+        else
+          cmd.root == "modify" &&
+            (cmd.switch.nil? || cmd.switch_is?("remove"))
         end
 
-        if cmd.switch_is?("remove")
+        return "Unknown modifier command: #{cmd.root_plus_switch}" unless valid
+
+        if removing?
           if target.empty? || modifier_id.empty?
-            return "Usage: modify/remove <character>=<id>[/reason]"
+            return "Usage: #{cmd.root_plus_switch} <character>=<id>[/reason]"
           end
         else
           if target.empty? || stat_name.empty? ||
              amount.empty? || reason.empty?
 
-            return "Usage: modify <character>/<stat>=<amount>/<reason>"
+            return "Usage: #{cmd.root_plus_switch} <character>/<stat>=<amount>/<reason>"
           end
         end
 
@@ -121,7 +126,7 @@ module AresMUSH
           end
 
           begin
-            if cmd.switch_is?("remove")
+            if removing?
               remove_modifier(model)
             else
               add_modifier(model)
@@ -133,6 +138,15 @@ module AresMUSH
       end
 
       private
+
+      # Both command forms invoke the same removal operation.
+      def removing?
+        if cmd.root == "sheet"
+          cmd.switch_is?("unmodify")
+        else
+          cmd.switch_is?("remove")
+        end
+      end
 
       # Check ownership using stable character identifiers.
       #
