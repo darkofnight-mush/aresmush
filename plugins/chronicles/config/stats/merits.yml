@@ -1,0 +1,1136 @@
+# ============================================================
+# UNIVERSAL MERIT DEFINITIONS
+# ============================================================
+#
+# References:
+# https://wiki.codexofdarkness.com/Merits,_Universal_(2nd_Edition)
+# https://wiki.codexofdarkness.com/Merits,_Styles_(2nd_Edition)
+#
+# All Merits participate in the shared statistic registry.
+#
+# Both ordinary Merits and Style Merits use the same
+# assignment, resolution, modifier, and override systems.
+#
+# Style maneuvers are not independently rated statistics.
+#
+# Alternate published versions are not duplicated.
+#
+# Prerequisites and special abilities remain informational
+# until their mechanical implementations are available.
+#
+# ============================================================
+
+---
+metadata:
+  kind: merit
+  default: 0
+  min: 0
+  book: Chronicles of Darkness Second Edition
+mental:
+  advanced_library:
+    description: A specialized collection of substantial supernatural knowledge.
+    book: 'Mage: The Awakening Second Edition'
+    page: 105
+    base_cap: 5
+    prerequisite_text: Library 3; Safe Place of at least the Advanced Library rating.
+    notes: Select one supernatural research topic per dot. Shared library ownership
+      and individual topics require separate configuration.
+  area_of_expertise:
+    description: Exceptional proficiency in a selected Skill specialty.
+    page: 44
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Resolve 2; relevant specialty
+  common_sense:
+    description: Insight into the likely consequences of important decisions.
+    page: 44
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+  danger_sense:
+    description: Heightened awareness of impending danger.
+    page: 44
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  direction_sense:
+    description: Reliable orientation and navigational awareness.
+    page: 44
+    base_cap: 1
+  eidetic_memory:
+    description: Unusually accurate recall of previously encountered information.
+    page: 44
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  encyclopedic_knowledge:
+    description: Extensive factual knowledge within a particular subject.
+    page: 44
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+  eye_for_the_strange:
+    description: Recognize indications of supernatural activity.
+    page: 44
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Resolve 2; Occult 1
+  fast_reflexes:
+    description: React more quickly when combat begins.
+    page: 44
+    base_cap: 3
+    prerequisite_text: Wits 3 or Dexterity 3
+  good_time_management:
+    description: Complete extended tasks more efficiently.
+    page: 44
+    base_cap: 1
+    prerequisite_text: Academics 2 or Science 2
+  holistic_awareness:
+    description: Knowledge of improvised and natural approaches to medical treatment.
+    page: 44
+    base_cap: 1
+  human_prey:
+    description: Instinctive responses to immediate danger.
+    book: 'Deviant: The Renegades'
+    page: 97
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  hypervigilance:
+    description: Heightened awareness of concealed threats.
+    book: 'Deviant: The Renegades'
+    page: 97
+    base_cap: 1
+  indomitable:
+    description: Greater resistance to supernatural mental influence.
+    page: 45
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Resolve 3
+  interdisciplinary_specialty:
+    description: Apply specialized expertise across related Skills.
+    page: 45
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Relevant Skill 3; relevant specialty
+  investigative_aide:
+    description: Use a selected Skill to obtain better investigative results.
+    page: 45
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Relevant Skill 3
+  investigative_prodigy:
+    description: Uncover more information during successful investigations.
+    page: 45
+    base_cap: 5
+    prerequisite_text: Wits 3; Investigation 3
+  language:
+    description: Fluency and literacy in a selected additional language.
+    page: 45
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+  library:
+    description: A collection of useful reference materials in a particular field.
+    page: 46
+    base_cap: 3
+    subtype: true
+    subtype_mode: freeform
+  lucid_dreamer:
+    description: Conscious awareness and control during dreams.
+    book: 'Changeling: The Lost Second Edition'
+    page: 123
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Resolve 3.
+  meditative_mind:
+    description: Improved concentration and benefits from meditation.
+    page: 46
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 1
+    - 2
+    - 4
+  multilingual:
+    description: Conversational ability in two additional languages.
+    page: 46
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    notes: Identify the pair of languages in the subtype.
+  object_fetishism:
+    description: An intense personal attachment to a significant possession.
+    book: The Hurt Locker
+    page: 42
+    base_cap: 5
+  patient:
+    description: Greater persistence during extended tasks.
+    page: 46
+    base_cap: 1
+  professional_training:
+    style: true
+    description: Advanced competencies associated with a particular profession.
+    base_cap: 5
+    page: 46
+    subtype: true
+    subtype_mode: freeform
+    notes: Identify the profession and associated Asset Skills.
+  renowned_artisan:
+    description: Specialized training in traditional artisanal practices.
+    book: 'Mummy: The Curse Second Edition'
+    page: 113
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Crafts 3 with an appropriate Specialty.
+  scarred:
+    description: Psychological adaptation to a particular traumatic experience.
+    book: The Hurt Locker
+    page: 43
+    base_cap: 1
+    prerequisite_text: Integrity 5 or lower.
+  tolerance_for_biology:
+    description: Reduced distress when encountering disturbing biological material.
+    page: 46
+    base_cap: 1
+    prerequisite_text: Resolve 3
+  trained_observer:
+    description: Enhanced attention to environmental details.
+    page: 46
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 1
+    - 3
+    prerequisite_text: Wits 3 or Composure 3
+  unintended_applications:
+    description: Creative adaptation of technology and equipment.
+    book: Demon Storyteller's Guide
+    page: 95
+    base_cap: 5
+    style: true
+    prerequisite_text: Wits 3; either Crafts 2 or Science 2.
+  vice_ridden:
+    description: Possess an additional Vice.
+    page: 46
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Vice
+  virtuous:
+    description: Possess an additional Virtue.
+    page: 46
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Virtue
+physical:
+  aggressive_driving:
+    description: Advanced training in competitive and hostile vehicle pursuits.
+    book: The Hurt Locker
+    page: 55
+    base_cap: 4
+    style: true
+    prerequisite_text: Resolve 3; Drive 3; Fast Reflexes 3.
+  ambidextrous:
+    description: Use either hand with comparable proficiency.
+    page: 47
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Character creation only
+  automotive_genius:
+    description: Expertise in advanced vehicle modification.
+    page: 47
+    base_cap: 1
+    prerequisite_text: Crafts 3; Drive 1; Science 1
+  covert_operative:
+    description: Training in covert physical operations.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 1
+    prerequisite_text: Wits 3; Dexterity 3; Stealth 2.
+  crack_driver:
+    description: Exceptional performance during demanding driving situations.
+    page: 47
+    base_cap: 3
+    minimum_owned_rating: 2
+    prerequisite_text: Drive 3
+  demolisher:
+    description: Expertise in overcoming the durability of objects.
+    page: 47
+    base_cap: 3
+    prerequisite_text: Strength 3 or Intelligence 3
+  double_jointed:
+    description: Exceptional flexibility and freedom of movement.
+    page: 47
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Dexterity 3
+  drone_control:
+    description: Specialized operation of remotely controlled equipment.
+    book: The Hurt Locker
+    page: 56
+    base_cap: 3
+    style: true
+    prerequisite_text: Intelligence 3; Computer 3; Drive 2.
+  falconry:
+    description: Advanced training in working with a trained bird of prey.
+    book: The Hurt Locker
+    page: 48
+    base_cap: 4
+    style: true
+    prerequisite_text: Wits 3; Animal Ken 3; Bonded Condition.
+  fleet_of_foot:
+    description: Increased running speed and mobility.
+    page: 47
+    base_cap: 3
+    prerequisite_text: Athletics 2
+  freediving:
+    description: Training in extended underwater breath control.
+    book: 'Deviant: The Renegades'
+    page: 99
+    base_cap: 1
+    prerequisite_text: Athletics 2.
+  giant:
+    description: Unusually large physical stature.
+    page: 47
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Character creation only
+    notes: Increases Size by 1 when automatic effects are implemented.
+  greyhound:
+    description: Exceptional capability during pursuit and flight.
+    page: 48
+    base_cap: 1
+    prerequisite_text: Athletics 3; Wits 3; Stamina 3
+  hardy:
+    description: Increased resilience against environmental and physiological stresses.
+    page: 47
+    base_cap: 3
+    prerequisite_text: Stamina 3
+  iron_stamina:
+    description: Continue functioning despite fatigue and injury.
+    page: 48
+    base_cap: 3
+    prerequisite_text: Stamina 3 or Resolve 3
+  k-9:
+    description: Specialized training in working with a trained canine.
+    book: The Hurt Locker
+    page: 49
+    base_cap: 4
+    style: true
+    prerequisite_text: Wits 3; Animal Ken 3; Bonded Condition.
+  parkour:
+    style: true
+    description: Specialized training in navigating physical obstacles.
+    base_cap: 5
+    page: 48
+    prerequisite_text: Dexterity 3; Athletics 2
+  punch_drunk:
+    description: Exceptional persistence despite accumulated physical punishment.
+    book: The Hurt Locker
+    page: 43
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Willpower 6.
+  quick_draw:
+    description: Rapidly ready equipment associated with a selected combat specialty.
+    page: 49
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Wits 3; relevant combat specialty
+  relentless:
+    description: Maintain pursuit or flight under difficult conditions.
+    page: 49
+    base_cap: 1
+    prerequisite_text: Athletics 2; Stamina 3
+  roadkill:
+    description: Specialized vehicle-based combat training.
+    book: The Hurt Locker
+    page: 55
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Aggressive Driving 2.
+  seizing_the_edge:
+    description: Gain an early advantage in pursuit situations.
+    page: 49
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Wits 3; Composure 3
+  sleight_of_hand:
+    description: Perform subtle manual actions with exceptional speed.
+    page: 49
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Larceny 3
+  small_framed:
+    description: Unusually compact physical stature.
+    page: 49
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Character creation only
+    notes: Reduces Size by 1 when automatic effects are implemented.
+  stunt_driver:
+    style: true
+    description: Advanced vehicle control under demanding conditions.
+    base_cap: 4
+    page: 49
+    prerequisite_text: Dexterity 3; Drive 3; Wits 3
+  survivalist:
+    description: Resistance to environmental extremes.
+    book: The Hurt Locker
+    page: 43
+    base_cap: 1
+    prerequisite_text: Survival 3; Iron Stamina 3.
+social:
+  air_of_menace:
+    description: An intimidating reputation and demeanor.
+    book: The Hurt Locker
+    page: 41
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Intimidation 2.
+  allies:
+    description: Relationships with an organization capable of providing assistance.
+    page: 49
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  alternate_identity:
+    description: An established alternative identity with supporting history.
+    page: 50
+    base_cap: 3
+    subtype: true
+    subtype_mode: freeform
+  anonymity:
+    description: Difficulty tracing or identifying the character.
+    page: 50
+    base_cap: 5
+    prerequisite_text: No Fame
+  barfly:
+    description: Blend into unfamiliar social establishments.
+    page: 50
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Socialize 2
+  beneath_notice:
+    description: An ability to avoid attracting attention through social roles.
+    book: Guide to the Night
+    page: 123
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+  closed_book:
+    description: Greater resistance to social assessment and manipulation.
+    page: 50
+    base_cap: 5
+    prerequisite_text: Manipulation 3; Resolve 3
+  cohesive_unit:
+    description: Creates stronger coordination among associated characters.
+    book: The Hurt Locker
+    page: 42
+    base_cap: 3
+    prerequisite_text: Presence 3.
+  contacts:
+    description: Sources of information within a particular community or profession.
+    page: 50
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    notes: Dark of Night uses separately purchased one-dot Contact instances.
+  defender:
+    description: Personal resolve drawn from protecting important relationships.
+    book: The Hurt Locker
+    page: 42
+    base_cap: 3
+  den_of_vice:
+    description: Access to a location associated with the character's Vice.
+    book: Guide to the Night
+    page: 124
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+  empath:
+    description: Exceptional insight into another person's emotional state.
+    book: The Hurt Locker
+    page: 42
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Empathy 2.
+  etiquette:
+    description: Sophisticated management of formal social interactions.
+    book: 'Vampire: The Requiem Second Edition'
+    page: 120
+    base_cap: 5
+    style: true
+    prerequisite_text: Composure 3; Socialize 2.
+  fame:
+    description: Public recognition for a particular accomplishment or reputation.
+    page: 50
+    base_cap: 3
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: No Anonymity
+  fast_talking:
+    style: true
+    description: Advanced conversational persuasion and deception.
+    base_cap: 5
+    page: 50
+    prerequisite_text: Manipulation 3; Subterfuge 2
+    abbrev: fast-talking
+  fixer:
+    description: Obtain services through well-developed personal connections.
+    page: 51
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Wits 3; at least two Contact groups
+  friends_in_low_places:
+    description: Influence among marginalized or disreputable social circles.
+    book: Guide to the Night
+    page: 124
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  hobbyist_clique:
+    description: Support from a community sharing a particular Skill or interest.
+    page: 51
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Relevant Skill 2
+  inspiring:
+    description: Encourage and motivate other characters.
+    page: 51
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Presence 3
+  iron_will:
+    description: Exceptional resistance to social pressure.
+    page: 51
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Resolve 4
+  mentor:
+    description: A knowledgeable or influential individual who provides guidance.
+    page: 51
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  mobster:
+    description: Established involvement with an organized criminal group.
+    book: Guide to the Night
+    page: 124
+    base_cap: 1
+  moonlighting:
+    description: Access to additional income through a secondary occupation.
+    book: Guide to the Night
+    page: 124
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  mystery_cult_initiation:
+    style: true
+    description: Progressive membership in an organization possessing secret teachings.
+    base_cap: 5
+    page: 51
+    subtype: true
+    subtype_mode: freeform
+    notes: Benefits at each rating depend on the particular cult.
+  peacemaker:
+    description: Training in mediating disputes and de-escalating hostilities.
+    book: The Hurt Locker
+    page: 42
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 2
+    - 3
+    prerequisite_text: Wits 3; Empathy 3.
+  pusher:
+    description: Effectively exploit another character's motivations.
+    page: 53
+    base_cap: 1
+    prerequisite_text: Persuasion 2
+  resources:
+    description: Disposable income and access to financial assets.
+    page: 53
+    base_cap: 5
+  retainer:
+    description: A loyal subordinate capable of providing assistance.
+    page: 53
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  safe_place:
+    description: A location maintained and secured against intrusion.
+    page: 54
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  scorpion_cult_initiation:
+    description: Progressive initiation into an Iremite religious organization.
+    book: 'Mummy: The Curse Second Edition'
+    page: 114
+    base_cap: 5
+    style: true
+  small_unit_tactics:
+    description: Coordinate allies during group actions.
+    page: 54
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Presence 3
+  spin_doctor:
+    description: Skillfully manipulate the interpretation of information.
+    page: 54
+    base_cap: 1
+    prerequisite_text: Manipulation 3; Subterfuge 2
+  staff:
+    description: Employees capable of providing routine professional assistance.
+    page: 54
+    base_cap: 5
+    notes: Each purchased dot corresponds to a selected Skill.
+  status:
+    description: Standing and influence within a particular organization.
+    page: 54
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  striking_looks:
+    description: A remarkable and memorable physical appearance.
+    page: 54
+    base_cap: 2
+  support_network:
+    description: Reliable emotional support through established relationships.
+    book: The Hurt Locker
+    page: 43
+    base_cap: 5
+    prerequisite_text: An appropriate Social Merit.
+  sympathetic:
+    description: Build emotional connections through personal vulnerability.
+    page: 55
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  table_turner:
+    description: Respond effectively to attempts at social manipulation.
+    page: 55
+    base_cap: 1
+    prerequisite_text: Composure 3; Manipulation 3; Wits 3
+  takes_one_to_know_one:
+    description: Recognize behavior associated with one's own personal failings.
+    page: 55
+    base_cap: 1
+    prerequisite_text: Vice
+  taste:
+    description: Discern the qualities of work within an artistic specialty.
+    page: 55
+    base_cap: 1
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Crafts 2; relevant specialty
+  true_friend:
+    description: An exceptionally dependable personal friendship.
+    page: 56
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    subtype: true
+    subtype_mode: freeform
+  tutelage:
+    description: A continuing relationship involving instruction and reciprocal obligations.
+    book: Guide to the Night
+    page: 127
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    subtype: true
+    subtype_mode: freeform
+  untouchable:
+    description: Conceal incriminating connections and evidence.
+    page: 56
+    base_cap: 1
+    prerequisite_text: Manipulation 3; Subterfuge 2
+supernatural:
+  esoteric_armory:
+    description: A collection of specialized materials useful against ephemeral beings.
+    page: 139
+    base_cap: 5
+  relic:
+    description: Possession of a distinctive supernatural object.
+    book: 'Mummy: The Curse Second Edition'
+    page: 113
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  sandglass:
+    description: Supernatural sensitivity to temporal disturbances.
+    book: 'Mummy: The Curse Second Edition'
+    page: 114
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  vestige:
+    description: Possession of an object associated with mystical life force.
+    book: 'Mummy: The Curse Second Edition'
+    page: 116
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+fighting:
+  armed_defense:
+    style: true
+    description: Defensive training involving melee weapons.
+    base_cap: 5
+    page: 60
+    prerequisite_text: Dexterity 3; Weaponry 2; Defensive Combat (Weaponry)
+  armed_restraint:
+    description: Specialized restraint training with staff weapons.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Staff Fighting 3.
+  avoidance:
+    description: Training in avoiding and escaping physical confrontations.
+    book: The Hurt Locker
+    page: 46
+    base_cap: 4
+    style: true
+    prerequisite_text: Manipulation 3; Athletics 2; Stealth 2.
+  berserker:
+    description: A fighting discipline emphasizing controlled fury.
+    book: The Hurt Locker
+    page: 46
+    base_cap: 3
+    style: true
+    prerequisite_text: Strength 3; Iron Stamina 3.
+  body_as_weapon:
+    description: Physical conditioning that enhances unarmed combat.
+    book: The Hurt Locker
+    page: 41
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Stamina 3; Brawl 2.
+  boot_party:
+    description: Specialized close-combat training.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Brawl 2.
+  bowmanship:
+    description: Specialized proficiency in archery.
+    book: The Hurt Locker
+    page: 47
+    base_cap: 4
+    style: true
+    prerequisite_text: Dexterity 3; Firearms 2; Trained Observer 1.
+  boxing:
+    description: Formal training in competitive boxing.
+    book: The Hurt Locker
+    page: 47
+    base_cap: 5
+    style: true
+    prerequisite_text: Strength 2; Dexterity 2; Stamina 2; Brawl 2; Athletics 2.
+  brute_force:
+    description: A fighting discipline emphasizing physical strength.
+    book: 'Promethean: The Created Second Edition'
+    page: 112
+    base_cap: 5
+    style: true
+    prerequisite_text: Strength 3; Brawl 2; Size 5 or greater.
+  chain_weapons:
+    description: Specialized training with flexible weapons.
+    book: The Hurt Locker
+    page: 48
+    base_cap: 2
+    style: true
+    prerequisite_text: Strength 3; Dexterity 3; Athletics 2; Weaponry 2.
+  cheap_shot:
+    description: Use distracting and unconventional tactics during combat.
+    page: 61
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Street Fighting 3; Subterfuge 2
+  choke_hold:
+    description: Specialized close-combat restraint training.
+    page: 61
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Brawl 2
+  clinch_strike:
+    description: Training in close-range grappling combat.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 1
+    prerequisite_text: Brawl 2.
+  close_quarters_combat:
+    style: true
+    description: Combat training for confined environments.
+    base_cap: 5
+    page: 61
+    prerequisite_text: Wits 3; Athletics 2; Brawl 3
+  combat_archery:
+    description: Archery training for dynamic combat situations.
+    book: The Hurt Locker
+    page: 48
+    base_cap: 5
+    style: true
+    prerequisite_text: Strength 3; Athletics 2; Quick Draw (Bow).
+  defensive_combat:
+    description: Apply proficiency in a selected combat Skill to defensive actions.
+    page: 61
+    base_cap: 1
+    subtype: true
+    subtype_mode: constrained
+    subtypes:
+    - brawl
+    - weaponry
+    prerequisite_text: Brawl 1 or Weaponry 1
+  disabling_tactics:
+    description: Weapon training focused on disabling opponents.
+    book: Dark Eras
+    page: 247
+    base_cap: 3
+    style: true
+    prerequisite_text: Strength 3; Weaponry 2.
+  fighting_finesse:
+    description: Rely on precision and agility within a selected combat specialty.
+    page: 61
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Dexterity 3; relevant combat specialty
+  firefight:
+    style: true
+    description: Specialized training in armed combat encounters.
+    base_cap: 3
+    page: 61
+    prerequisite_text: Composure 3; Dexterity 3; Athletics 2; Firearms 2
+  grappling:
+    style: true
+    description: Specialized close-combat grappling training.
+    base_cap: 5
+    page: 62
+    prerequisite_text: Stamina 3; Strength 2; Athletics 2; Brawl 2
+    notes: Uses the core rulebook version.
+  ground_and_pound:
+    description: Specialized ground-combat training.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Brawl 2.
+  ground_fighter:
+    description: Improves effectiveness during combat on the ground.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Wits 3; Dexterity 3; Brawl 2.
+  gunslinger:
+    description: Specialized revolver combat training.
+    book: Dark Eras 2
+    page: 377
+    base_cap: 5
+    allowed_ratings:
+    - 0
+    - 1
+    - 3
+    - 5
+    prerequisite_text: Wits 3; Firearms 3; Revolvers Specialty.
+  headbutt:
+    description: Additional close-combat grappling capability.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 1
+    prerequisite_text: Brawl 2.
+  heavy_weapons:
+    style: true
+    description: Training with cumbersome melee weapons.
+    base_cap: 5
+    page: 62
+    prerequisite_text: Stamina 3; Strength 3; Athletics 2; Weaponry 2
+  improvised_weaponry:
+    style: true
+    description: Training in using commonplace objects during combat.
+    base_cap: 3
+    page: 62
+    prerequisite_text: Wits 3; Weaponry 1
+  iron_chin:
+    description: Resistance to being overwhelmed during combat.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    prerequisite_text: Resolve 3; Stamina 3.
+  iron_skin:
+    description: Physical conditioning that improves resistance to injury.
+    page: 63
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    prerequisite_text: Stamina 3; Martial Arts 2 or Street Fighting 2
+    notes: Uses the Chronicles of Darkness core rulebook version.
+  killer_instinct:
+    description: Exceptional assessment of opponents during combat.
+    book: 'Beast: The Primordial'
+    page: 117
+    base_cap: 3
+    prerequisite_text: Composure 3; Wits 3; Medicine 1.
+  kino_mutai:
+    description: A specialized close-combat martial discipline.
+    book: The Hurt Locker
+    page: 50
+    base_cap: 4
+    style: true
+    prerequisite_text: Dexterity 2; Resolve 3; Brawl 2.
+  light_weapons:
+    style: true
+    description: Specialized training with agile melee weapons.
+    base_cap: 5
+    page: 63
+    prerequisite_text: Wits 3 or Fighting Finesse; Dexterity 3; Athletics 2; Weaponry
+      2
+  loaded_for_bear:
+    description: Preparation and equipment management during extended engagements.
+    book: The Hurt Locker
+    page: 143
+    base_cap: 2
+    prerequisite_text: Athletics 1; Survival 1.
+  marksmanship:
+    style: true
+    description: Specialized precision firearms training.
+    base_cap: 4
+    page: 63
+    prerequisite_text: Composure 3; Resolve 3; Firearms 2
+  martial_arts:
+    style: true
+    description: Formal training in unarmed fighting techniques.
+    base_cap: 5
+    page: 63
+    prerequisite_text: Resolve 3; Dexterity 3; Athletics 2; Brawl 2
+    notes: Uses the core rulebook version.
+  mounted_combat:
+    description: Fighting proficiency while riding a trained mount.
+    book: The Hurt Locker
+    page: 51
+    base_cap: 4
+    style: true
+    prerequisite_text: Dexterity 3; Athletics 2; Animal Ken 3.
+  phalanx_fighter:
+    description: Training in coordinated spear-and-shield combat.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Weapon and Shield 2; Spear and Bayonet 1.
+  police_tactics:
+    style: true
+    description: Professional restraint and control training.
+    base_cap: 3
+    page: 64
+    prerequisite_text: Brawl 2; Weaponry 1
+  powered_projectile:
+    description: Specialized training with powered projectile weapons.
+    book: The Hurt Locker
+    page: 51
+    base_cap: 4
+    style: true
+    prerequisite_text: Dexterity 3; Athletics 2; Firearms 2.
+  relentless_assault:
+    description: A fighting discipline emphasizing sustained offense.
+    book: 'Beast: The Primordial'
+    page: 118
+    base_cap: 5
+    style: true
+    prerequisite_text: Strength 3; Stamina 3; Brawl 2.
+  retain_weapon:
+    description: Training in maintaining possession of a weapon.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Wits 2; Brawl 2.
+  shiv:
+    description: Training associated with concealed improvised combat implements.
+    page: 64
+    base_cap: 2
+    prerequisite_text: Street Fighting 2; Weaponry 1
+  spear_and_bayonet:
+    description: Specialized proficiency with thrusting pole weapons.
+    book: The Hurt Locker
+    page: 51
+    base_cap: 3
+    style: true
+    prerequisite_text: Strength 3; Dexterity 2; Weaponry 2.
+  staff_fighting:
+    description: Formal training in staff-based martial disciplines.
+    book: The Hurt Locker
+    page: 51
+    base_cap: 4
+    style: true
+    prerequisite_text: Strength 2; Dexterity 3; Weaponry 2.
+  street_fighting:
+    style: true
+    description: Experience with informal and unconventional combat.
+    base_cap: 5
+    page: 65
+    prerequisite_text: Stamina 3; Composure 3; Brawl 2; Streetwise 2
+  strength_performance:
+    description: Training in exceptional demonstrations of physical strength.
+    book: The Hurt Locker
+    page: 52
+    base_cap: 4
+    style: true
+    prerequisite_text: Strength 3; Stamina 2; Athletics 2.
+  subduing_strikes:
+    description: Training in controlled, nonlethal weapon combat.
+    book: Dark Eras
+    page: 247
+    base_cap: 1
+    prerequisite_text: Weaponry 2.
+  systema:
+    description: Training in the Systema martial discipline.
+    book: The Hurt Locker
+    page: 52
+    base_cap: 3
+    style: true
+    prerequisite_text: Dexterity 3; Wits 2; Athletics 3.
+  thrown_weapons:
+    description: Specialized proficiency with thrown weapons.
+    book: The Hurt Locker
+    page: 52
+    base_cap: 2
+    style: true
+    prerequisite_text: Dexterity 3; Athletics 2; Quick Draw (Thrown).
+  transfer_maneuver:
+    description: Adapts learned fighting techniques between combat disciplines.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 3
+    prerequisite_text: Intelligence 2; Wits 3; Brawl 2; Weaponry 2.
+  trigger_discipline:
+    description: Training in controlled ammunition expenditure.
+    book: The Hurt Locker
+    page: 143
+    base_cap: 1
+    prerequisite_text: Wits 2; Firearms 2.
+  trunk_squeeze:
+    description: Additional specialized grappling capability.
+    book: The Hurt Locker
+    page: 54
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Brawl 2.
+  two_weapon_fighting:
+    description: Coordinated use of two weapons.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 4
+    style: true
+    prerequisite_text: Wits 3; Weaponry 3; Fighting Finesse.
+  unarmed_defense:
+    style: true
+    description: Specialized defensive training without weapons.
+    base_cap: 5
+    page: 65
+    prerequisite_text: Dexterity 3; Brawl 2; Defensive Combat (Brawl)
+  weapon_and_shield:
+    description: Coordinated training with a weapon and shield.
+    book: The Hurt Locker
+    page: 53
+    base_cap: 4
+    style: true
+    prerequisite_text: Strength 3; Stamina 3; Weaponry 2.

@@ -1,0 +1,566 @@
+# ============================================================
+# MAGE: THE AWAKENING SECOND EDITION - MERITS
+# ============================================================
+#
+# Reference:
+# https://wiki.codexofdarkness.com/Merits,_Mage_(2nd_Edition)
+#
+# Sources include:
+#
+# - Mage: The Awakening Second Edition
+# - Signs of Sorcery
+# - Dark Eras
+# - Dark Eras 2
+#
+# Individual entries may declare a different sourcebook.
+#
+# All Merits participate in the shared statistic registry.
+#
+# Prerequisites, historical eligibility, and special effects
+# remain reference metadata until mechanically implemented.
+#
+# ============================================================
+
+---
+metadata:
+  kind: merit
+  default: 0
+  min: 0
+  book: 'Mage: The Awakening Second Edition'
+mage:
+  adamant_hand:
+    description: Integrates martial training with combat spellcasting.
+    page: 99
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Awakened Status (Adamantine Arrow) 1; chosen Skill 3.
+    subtype: true
+    subtype_mode: constrained
+    subtypes:
+    - athletics
+    - brawl
+    - weaponry
+    notes: May be purchased separately for Athletics, Brawl, and Weaponry.
+  additional_masque:
+    description: An additional persona supported by the primary Masque Style.
+    page: 102
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Awakened Status (Guardians of the Veil) 1; Masque.
+    notes: Each additional persona costs two dots and inherits the primary Masque's
+      capabilities.
+  artifact:
+    description: Ownership of an extraordinary magical object.
+    page: 99
+    minimum_owned_rating: 3
+    subtype: true
+    subtype_mode: freeform
+    notes: Rate each Artifact independently. Its capabilities and Mana reserves require
+      individual definition.
+  astral_adept:
+    description: Facilitates access to the Astral Realms.
+    page: 100
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+  astral_intruder:
+    description: Accesses another mage's personal Astral Realm using their soul stone.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Astral Adept; Resolve 3.
+  awakened_status:
+    description: Standing within Awakened society.
+    page: 100
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+    notes: Identify the relevant Order, Consilium, or comparable Awakened institution.
+  between_the_ticks:
+    description: Permits limited exchanges between action effectiveness and Initiative.
+    page: 100
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Wits 3; Time 1.
+  broad_dedication:
+    description: Expands the kinds of Yantras that may serve as dedicated magical
+      tools.
+    book: Signs of Sorcery
+    page: 57
+    base_cap: 1
+    prerequisite_text: Prime 1.
+  cabal_theme:
+    description: A shared symbolic identity that supports the cabal's magic.
+    page: 100
+    base_cap: 1
+    prerequisite_text: Participation by the entire cabal.
+  cognoscente:
+    description: Expertise in authoring and preparing magical grimoires.
+    book: Signs of Sorcery
+    page: 87
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Prime 3; Academics or Occult 2.
+  daimonomikon:
+    description: Possession of a written repository of Legacy teachings.
+    book: Signs of Sorcery
+    page: 87
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+    notes: Identify the Legacy associated with this written work.
+  demesne:
+    description: An additional supernatural property of an established Sanctum.
+    page: 104
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Sanctum associated with the same location.
+    notes: A fixed three-dot Sanctum upgrade, recorded independently of the ordinary
+      Sanctum rating.
+  destiny:
+    description: A supernatural destiny accompanied by an associated doom.
+    page: 100
+    base_cap: 5
+  dominant_soul:
+    description: Enhances magical leverage over another mage through their soul stone.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 5
+    prerequisite_text: Composure 3.
+  dream:
+    description: Access to insights through significant dreams.
+    page: 101
+    base_cap: 5
+    prerequisite_text: Wits 3; Composure 3.
+  echo_chamber:
+    description: Investigates memories and supernatural mysteries through soul stones.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 4
+    prerequisite_text: Empathy 2.
+  egregore:
+    description: Mysterium training in collective magical knowledge and practice.
+    page: 101
+    base_cap: 5
+    style: true
+    prerequisite_text: Awakened Status (Mysterium) 1.
+  enhanced_item:
+    description: Ownership of an object with enduring magical enhancements.
+    page: 101
+    minimum_owned_rating: 1
+    subtype: true
+    subtype_mode: freeform
+    notes: Determine the individual object's enhancements separately.
+  enriched_item:
+    description: Possession of an object with enduring extraordinary properties.
+    book: Signs of Sorcery
+    page: 76
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    subtype: true
+    subtype_mode: freeform
+  epiphany_stone:
+    description: Helps recognize supernatural disruptions of perceived reality.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 4
+    prerequisite_text: Dream or Astral Adept; Mind 2.
+  familiar:
+    description: A personal bond with an ephemeral companion.
+    page: 101
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    subtype: true
+    subtype_mode: freeform
+    notes: Two dots correspond to Rank 1; four dots correspond to Rank 2.
+  fast_spells:
+    description: Improves the effectiveness of aimed spells against defensive opponents.
+    page: 101
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Firearms 2; Time 1.
+  fire_keeper:
+    description: Protects nearby sources of flame from complete natural extinguishment.
+    book: Dark Eras
+    page: 50
+    base_cap: 1
+    prerequisite_text: Storm-Wise (ancient Obrimos).
+    historical: true
+  fluent_high_speech:
+    description: Advanced conversational fluency in High Speech.
+    book: Signs of Sorcery
+    page: 26
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Awakened; Presence 4; Expression 3.
+  grimoire:
+    description: Ownership of a collection of recorded magical workings.
+    page: 101
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+  hallow:
+    description: A location that naturally produces magical energy.
+    page: 101
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+    notes: Daily Mana production equals the rating. Tass capacity equals three times
+      the rating. May be shared by a cabal.
+  hidden_high_speech:
+    description: Conceals High Speech within ordinary communication.
+    book: Signs of Sorcery
+    page: 26
+    base_cap: 1
+    prerequisite_text: Awakened; Manipulation 3; Expression 3.
+  high_speech:
+    description: Permits High Speech to be employed as a spellcasting Yantra.
+    page: 102
+    base_cap: 1
+  imbued_ally:
+    description: An allied being endowed with an enduring magical capability.
+    book: Signs of Sorcery
+    page: 76
+    minimum_owned_rating: 1
+    subtype: true
+    subtype_mode: freeform
+  imbued_item:
+    description: Ownership of an object capable of activating an imbued spell.
+    page: 102
+    minimum_owned_rating: 1
+    subtype: true
+    subtype_mode: freeform
+    notes: Additional dots may represent stored Mana beyond the cost of the spell.
+  imposing_nimbus:
+    description: Allows the mage's Nimbus to exert a more enduring influence.
+    book: Signs of Sorcery
+    page: 95
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+  infamous_mentor:
+    description: Allows a mage to draw upon a mentor's reputation and influence.
+    page: 102
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Mentor of equal or greater rating.
+  inheritance:
+    description: Employs an established ancestral reputation in magical practice.
+    book: Signs of Sorcery
+    page: 57
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Fame 1.
+  keen_periphery:
+    description: Improves the information obtained through Peripheral Mage Sight.
+    book: Signs of Sorcery
+    page: 26
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Wits 3.
+  legacy_pedagogue:
+    description: Strengthens transmission of Legacy teachings through written works.
+    book: Signs of Sorcery
+    page: 87
+    base_cap: 1
+    prerequisite_text: Prime 3; Gnosis 3.
+  lex_magica:
+    description: Represents authority and training in Awakened law.
+    page: 102
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Awakened Status (Silver Ladder) 1.
+  mana_battery:
+    description: Possession of an object that stores usable Mana.
+    book: Signs of Sorcery
+    page: 77
+    minimum_owned_rating: 1
+    subtype: true
+    subtype_mode: freeform
+  mana_sensitivity:
+    description: Heightens awareness of sources of magical energy.
+    page: 102
+    base_cap: 1
+    prerequisite_text: Wits 3; Prime 1.
+  masque:
+    description: Guardian training in adopting an alternate magical persona.
+    page: 102
+    base_cap: 5
+    style: true
+    prerequisite_text: Awakened Status (Guardians of the Veil) 1.
+    notes: Represents the primary Masque. Purchase further personas as Additional
+      Masque.
+  mystery_cult_influence:
+    description: Leadership and influence within a mystery cult.
+    page: 103
+    base_cap: 5
+    allowed_ratings:
+    - 0
+    - 3
+    - 4
+    - 5
+    subtype: true
+    subtype_mode: freeform
+  occultation:
+    description: Conceals the mage's supernatural identity and magical traces.
+    page: 103
+    base_cap: 3
+    prerequisite_text: No Fame.
+  order_archive:
+    description: Access to the collected assets and knowledge of an Awakened institution.
+    book: Signs of Sorcery
+    page: 97
+    base_cap: 5
+    prerequisite_text: Awakened Status 1.
+    subtype: true
+    subtype_mode: freeform
+  perfected_item:
+    description: Possession of an object made from perfected magical material.
+    book: Signs of Sorcery
+    page: 77
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    subtype: true
+    subtype_mode: freeform
+  persistent_nimbus:
+    description: Extends the duration of the mage's Nimbus manifestations.
+    book: Signs of Sorcery
+    page: 95
+    base_cap: 1
+  piercing_glance:
+    description: Improves detection of concealed supernatural phenomena.
+    book: Signs of Sorcery
+    page: 26
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    prerequisite_text: Gnosis 2.
+  plunder_mana:
+    description: Improves Mana recovery through oblations and counterspelling.
+    book: Dark Eras 2
+    page: 300
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Prime 1; Resolve 2.
+  potent_nimbus:
+    description: Strengthens the manifestation of the mage's Nimbus.
+    page: 103
+    base_cap: 2
+  potent_resonance:
+    description: Makes examination of the mage's Nimbus more consequential.
+    page: 103
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Gnosis 3.
+  potent_soul:
+    description: Strengthens social influence over the owner of a possessed soul stone.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Awakened; Presence 3.
+  prelacy:
+    description: A Seer's developing relationship with an Exarch.
+    page: 103
+    base_cap: 4
+    subtype: true
+    subtype_mode: freeform
+    style: true
+    prerequisite_text: Awakened Status (Seers of the Throne) 3.
+    notes: Identify the patron Exarch. Core examples include the Eye, Father, General,
+      and Unity.
+  profane_tool:
+    description: Permits dedication of a selected category of Exarchal magical tools.
+    book: Signs of Sorcery
+    page: 125
+    base_cap: 1
+    prerequisite_text: Prelacy 2.
+    subtype: true
+    subtype_mode: constrained
+    subtypes:
+    - scepters
+    - robes
+    - crowns
+    - thrones
+    - rings
+    notes: Purchase independently for each selected category of magical tool.
+  profligate_dedication:
+    description: Expands the number of magical tools a mage may dedicate.
+    book: Signs of Sorcery
+    page: 57
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+  sanctum:
+    description: An established location for practicing magic in relative security.
+    page: 104
+    base_cap: 5
+    subtype: true
+    subtype_mode: freeform
+    prerequisite_text: Safe Place associated with the same location.
+    notes: Increases spell control capacity while casting within the Sanctum. Does
+      not permanently increase Gnosis.
+  sea's_hunger:
+    description: Accelerates natural recovery following acts of magical destruction.
+    book: Dark Eras
+    page: 49
+    base_cap: 1
+    prerequisite_text: Water-Wise (ancient Moros).
+    historical: true
+  second_person_high_speech:
+    description: Uses High Speech to assist another practitioner's magic.
+    book: Signs of Sorcery
+    page: 26
+    base_cap: 3
+    allowed_ratings:
+    - 0
+    - 3
+    prerequisite_text: Awakened; Presence 3; Expression 3; High Speech.
+  shadow_name:
+    description: An established magical identity with symbolic and protective significance.
+    page: 104
+    base_cap: 3
+  shadow_self:
+    description: Deepens the supernatural significance of the mage's magical identity.
+    book: Signs of Sorcery
+    page: 95
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Shadow Name 3; Mind 1.
+    notes: Uses the corrected Shadow Name 3 prerequisite.
+  sky's_whispers:
+    description: An intuitive supernatural understanding of weather.
+    book: Dark Eras
+    page: 48
+    base_cap: 1
+    prerequisite_text: Sky-Wise (ancient Acanthus).
+    historical: true
+  soul_dealer:
+    description: Connections and influence within the occult trade in soul stones.
+    book: Signs of Sorcery
+    page: 91
+    base_cap: 5
+    prerequisite_text: Streetwise 3.
+  soul_stone:
+    description: Possession of a soul stone created by another mage.
+    book: Signs of Sorcery
+    page: 92
+    base_cap: 2
+    subtype: true
+    subtype_mode: freeform
+    notes: One dot represents an owner of equal or lower Gnosis; two dots represents
+      an owner of higher Gnosis.
+  spirit_warden:
+    description: Provides supernatural protection against hostile spirits.
+    book: Dark Eras
+    page: 50
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Blood-Wise (ancient Thyrsus).
+    historical: true
+  stalwart_soul:
+    description: Strengthens the resilience of soul stones created by the mage.
+    book: Signs of Sorcery
+    page: 92
+    base_cap: 2
+    prerequisite_text: Composure 3.
+  supernal_taxonomy:
+    description: Improves recognition and classification of supernatural phenomena.
+    book: Signs of Sorcery
+    page: 27
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Intelligence 2; Occult 3.
+  supernal_watcher:
+    description: An established relationship with an interested Supernal entity.
+    book: Signs of Sorcery
+    page: 43
+    base_cap: 4
+    allowed_ratings:
+    - 0
+    - 2
+    - 4
+    subtype: true
+    subtype_mode: freeform
+    notes: Two dots corresponds to Rank 1; four dots corresponds to Rank 2.
+  techne:
+    description: Connects Free Council magical practice to technological or cultural
+      activities.
+    page: 104
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Awakened Status (Free Council) 1.
+    subtype: true
+    subtype_mode: freeform
+    notes: May be purchased separately for different fields of study or practice.
+  trail_walker:
+    description: Supernatural facility with travel through forested terrain.
+    book: Dark Eras
+    page: 49
+    base_cap: 2
+    allowed_ratings:
+    - 0
+    - 2
+    prerequisite_text: Forest-Wise (ancient Mastigos).
+    historical: true

@@ -41,7 +41,10 @@ module AresMUSH
       def initialize(char)
         @char = char
         @data = ChroniclesChar.for_char(char).chronicles || {}
-        @definitions = Chronicles::Stats.all_stats_for(char)
+        @definitions = Chronicles::Stats.character_definitions(
+          char,
+          data: @data
+        )
 
         @resolver = StatResolver.new(
           @definitions,
@@ -124,12 +127,23 @@ module AresMUSH
             "--"
           end
 
+          name_lines = wrap_display_label(name, 38)
+
           lines << format(
             row_format,
-            name,
+            name_lines.shift,
             normal,
             record["value"]
           )
+
+          name_lines.each do |continuation|
+            lines << format(
+              row_format,
+              continuation,
+              "",
+              ""
+            )
+          end
         end
 
         lines << ""
@@ -198,6 +212,26 @@ module AresMUSH
       #
       # Preserve the original field widths for unmodified ratings.
 
+      # Wrap long statistic names at word boundaries.
+      #
+      # Exceptionally long individual words may span multiple
+      # lines rather than being discarded or abbreviated.
+
+
+      # Use the existing rating position for the first line.
+      # Continuation lines preserve the rest of the label.
+
+      def wrapped_rating_fields(label, value, width = FIELD_WIDTH)
+        rating = value.to_s.rjust(2)
+        label_width = width + 2 - rating.length
+
+        parts = wrap_display_label(label, label_width)
+
+        first = format_rating_field(parts.shift, value, width)
+
+        [first] + parts.map { |part| "  #{part}" }
+      end
+
       def field(label, value, width = FIELD_WIDTH)
         format_rating_field(label, value, width)
       end
@@ -255,7 +289,7 @@ module AresMUSH
       end
 
       def pretty_name(name)
-        name.split('_').map(&:capitalize).join(' ')
+        Chronicles::Stats.display_name(name)
       end
 
       # ------------------------------------------------------------
@@ -469,28 +503,18 @@ module AresMUSH
         # Identity
         lines << field(pretty_name(morality) + ":", safe_stat(morality)) if @definitions.key?(morality)
         lines << field(pretty_name(power) + ":", safe_stat(power)) if power && @definitions.key?(power)
-        # ADDITIONAL CHARACTER SYSTEMS
-        #
-        # Supernatural ratings appear after the primary traits.
-        #
-        # Merits, Conditions, expendable resources, and advancement
-        # balances will be added when their respective systems
-        # provide authoritative character data.
-        #
-        # Do not populate the sheet with fabricated ratings or
-        # balances merely to fill an unimplemented section.
-        #
-        # FUTURE INTEGRATION:
-        #
-        # - Merits: actual purchased ratings and subtypes.
-        # - Conditions: active character Conditions.
-        # - Resources: current and maximum available values.
-        # - Advancement: balances calculated from ledger records.
-        #
-        # All additional sections must preserve the existing
-        # right-column width and field alignment.
+        # Additional character systems occupy the existing
+        # right-hand column.
 
-        lines + splat_traits
+        # Supernatural statistics retain their configured groups.
+        # Merits follow those groups and display only ratings
+        # relevant to the current character.
+
+        # Conditions, resource pools, and advancement balances
+        # will be integrated when their authoritative systems
+        # become available.
+
+        lines + splat_traits + merit_traits
       end
 
       # ------------------------------------------------------------
@@ -515,6 +539,68 @@ module AresMUSH
       # This method displays ratings, not expendable resources,
       # purchased Merits, or other specialized character records.
 
+      # ------------------------------------------------------------
+      # MERITS
+      # ------------------------------------------------------------
+      #
+      # Merits are registered statistics, not separate records.
+      #
+      # Both shared and game-line-specific Merits appear here.
+      # Subtyped Merits retain their independently rated instances.
+      #
+      # Show purchased Merits even when their effective rating
+      # has been temporarily reduced to zero.
+      #
+      # Positive administrative overrides and mechanical ratings
+      # are displayed through the same resolver used elsewhere.
+      #
+      # Unowned, zero-rated Merits and unqualified subtype
+      # definitions do not occupy character sheet space.
+      #
+      # Long names wrap within the existing right-hand column.
+      #
+      # ------------------------------------------------------------
+
+      def merit_traits
+        names = @definitions.filter_map do |name, definition|
+          next unless definition["kind"] == "merit"
+
+          # A subtyped parent is a definition, not a character
+          # statistic instance.
+
+          next if definition["subtype"] == true &&
+            !definition["subtype_name"]
+
+          stored = @resolver.stored(name)
+          base = @resolver.base(name)
+          effective = @resolver.effective(name)
+
+          next unless stored.to_i > 0 ||
+            base.to_i > 0 ||
+            effective.to_i > 0
+
+          name
+        end
+
+        return [] if names.empty?
+
+        lines = [
+          "",
+          { section_title: "Merits" }
+        ]
+
+        names.sort_by { |name| pretty_name(name).downcase }.each do |name|
+          lines.concat(
+            wrapped_rating_fields(
+              pretty_name(name),
+              display_rating(name)
+            )
+          )
+        end
+
+        lines
+      end
+
       def splat_traits
         groups = {}
         core = Chronicles::Stats.all_stats
@@ -530,7 +616,8 @@ module AresMUSH
         @definitions.each do |name, definition|
           next if core.key?(name)
           next if primary.include?(name)
-          next if %w[attribute skill].include?(definition["kind"])
+          next if %w[attribute skill merit].include?(definition["kind"])
+          next if definition["subtype"] == true && !definition["subtype_name"]
 
           group = definition["sheet_group"] ||
             pretty_name(definition["category"])

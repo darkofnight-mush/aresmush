@@ -21,7 +21,7 @@
 <% specialty_summary = [] -%>
 <% (pool_breakdown || []).each do |p| -%>
 <% if p[:type] == :stat -%>
-<% name = p[:name].split('_').map(&:capitalize).join(' ') -%>
+<% name = AresMUSH::Chronicles::Stats.display_name(p[:name]) -%>
 <% component = "#{name} (#{p[:value]})" -%>
 <% else -%>
 <% component = p[:value].to_s -%>

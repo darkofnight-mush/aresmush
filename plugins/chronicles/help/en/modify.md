@@ -53,6 +53,27 @@ descriptive reason.
 Stat names are case-insensitive. Abbreviations and
 unambiguous partial names may be used.
 
+## Modifying Merits and Subtypes
+
+Merits and rated subtype instances use the same mechanical
+modifier system as other statistics.
+
+For example:
+
+`sheet/modify Deviant/Status (Police)=+1/Temporary authority`
+
+The modifier affects only the specified subtype. Other Status
+instances are unaffected.
+
+Persistent modifiers adjust effective ratings without changing
+permanent Merit ownership or ordinary acquisition limits.
+
+A statistic requiring a subtype must identify a particular
+valid instance.
+
+Use the ordinary modifier identifier and removal commands
+to remove these adjustments.
+
 ## Modifier Identifiers
 
 Each modifier receives a unique numeric identifier for

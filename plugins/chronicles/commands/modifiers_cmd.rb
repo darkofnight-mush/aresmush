@@ -285,7 +285,7 @@ module AresMUSH
       # Stored records retain their original values.
 
       def display_stat(name)
-        name.to_s.split("_").map(&:capitalize).join(" ")
+        Stats.display_name(name)
       end
 
       def display_timestamp(timestamp)

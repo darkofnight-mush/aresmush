@@ -39,6 +39,16 @@ module AresMUSH
         Loader.stats[:derived]
       end
 
+      # Merits are ordinary registered statistics.
+      #
+      # Shared definitions are available across game lines.
+      # Template-specific definitions are registered through
+      # the existing game-line statistic configuration.
+
+      def self.merits
+        Loader.stats[:merits]
+      end
+
       # ------------------------------------------------------------
       # SPLAT HELPERS
       # ------------------------------------------------------------
@@ -176,7 +186,8 @@ module AresMUSH
             "attribute" => attributes,
             "skill" => skills,
             "trait" => traits,
-            "derived" => derived
+            "derived" => derived,
+            "merit" => merits
           }
 
           sources.each do |kind, group|
@@ -362,9 +373,190 @@ module AresMUSH
       #   { error: :not_found }
       #   { error: :ambiguous, matches: [...] }
 
+      # ------------------------------------------------------------
+      # SUBTYPED STATISTICS
+      # ------------------------------------------------------------
+      #
+      # Subtyped statistics have independently rated instances
+      # that inherit their parent statistic's definition.
+      #
+      # Examples:
+      #
+      #   Contacts (Police)
+      #   Allies (Police)
+      #   Language (Spanish)
+      #
+      # Canonical identifiers:
+      #
+      #   contacts(police)
+      #   allies(local_government)
+      #
+      # Subtypes use exact normalized matching rather than partial
+      # name matching, preventing accidental instance collisions.
+      #
+      # ------------------------------------------------------------
+
+      def self.normalize_subtype(name)
+        return nil unless name.is_a?(String)
+
+        normalized = name.downcase.strip
+          .gsub(/[[:space:]_]+/, "_")
+          .sub(/\A_+/, "")
+          .sub(/_+\z/, "")
+
+        return nil unless /\A[[:alnum:]][[:alnum:]_'’&-]*\z/.match?(normalized)
+
+        normalized
+      end
+
+      # Shared player-readable errors for subtype resolution.
+
+      def self.subtype_error_message(result, name)
+        case result[:error]
+        when :invalid_subtype_syntax
+          "Invalid subtype syntax. Use Statistic (Subtype)."
+        when :invalid_subtype
+          "Invalid or missing subtype: #{name}."
+        when :subtype_not_supported
+          "This statistic does not support subtypes: #{name}."
+        when :subtype_not_allowed
+          allowed = result[:matches].join(", ")
+          "Invalid subtype. Available subtypes: #{allowed}."
+        when :invalid_subtype_configuration
+          "Subtype configuration is invalid: #{name}."
+        end
+      end
+
+      # Resolve a concrete statistic for mechanical changes.
+      #
+      # Parent definitions requiring subtypes remain available
+      # for documentation and lookup but cannot themselves
+      # receive individual mechanical adjustments.
+
+      def self.resolve_mechanical_stat(name, char)
+        result = resolve_stat(name, char)
+
+        if result[:error] == :ambiguous
+          raise ArgumentError,
+            "Ambiguous stat: #{result[:matches].join(', ')}"
+        end
+
+        if result[:error]
+          error = subtype_error_message(result, name)
+          raise ArgumentError, error || "Stat not found: #{name}"
+        end
+
+        definition = get_stat(result[:stat], char)
+
+        if definition["subtype"] == true && !result[:parent]
+          raise ArgumentError,
+            "#{display_name(result[:stat])} requires a subtype."
+        end
+
+        result
+      end
+
+      # Normalize an exact storage identifier without requiring
+      # its definition to remain available.
+      #
+      # Used when clearing obsolete administrative overrides.
+
+      def self.canonical_storage_key(name)
+        return nil unless name.is_a?(String)
+
+        if name.include?("(") || name.include?(")")
+          match = /\A([^()]+?)\s*\(([^()]*)\)\z/.match(name.strip)
+
+          return nil unless match
+
+          parent = match[1].downcase.strip.gsub(/\s+/, "_")
+          subtype = normalize_subtype(match[2])
+
+          return nil if parent.empty? || !subtype
+
+          "#{parent}(#{subtype})"
+        else
+          name.downcase.strip.gsub(/\s+/, "_")
+        end
+      end
+
+      # Canonical keys remain independent of display formatting.
+
+      def self.display_name(name)
+        text = name.to_s
+        match = /\A([^()]+)\(([^()]+)\)\z/.match(text)
+
+        if match
+          parent = match[1].split("_").map(&:capitalize).join(" ")
+          subtype = match[2].split("_").map(&:capitalize).join(" ")
+
+          "#{parent} (#{subtype})"
+        else
+          text.split("_").map(&:capitalize).join(" ")
+        end
+      end
+
+      def self.resolve_subtype(name, char = nil)
+        match = /\A([^()]+?)\s*\(([^()]*)\)\z/.match(name.strip)
+
+        return { error: :invalid_subtype_syntax } unless match
+
+        parent_name = match[1].strip
+        subtype = normalize_subtype(match[2])
+
+        return { error: :invalid_subtype } unless subtype
+
+        # Resolve the parent using the ordinary matching rules.
+
+        parent = resolve_stat(parent_name, char)
+
+        return parent if parent[:error]
+
+        parent_key = parent[:stat]
+        definitions = char ? all_stats_for(char) : all_stats
+        definition = definitions[parent_key]
+
+        unless definition && definition["subtype"] == true
+          return { error: :subtype_not_supported }
+        end
+
+        case definition["subtype_mode"]
+        when "freeform"
+          # Any valid subtype identifier is permitted.
+
+        when "constrained"
+          allowed = Array(definition["subtypes"]).map do |item|
+            normalize_subtype(item)
+          end.compact
+
+          unless allowed.include?(subtype)
+            return {
+              error: :subtype_not_allowed,
+              matches: allowed
+            }
+          end
+
+        else
+          return { error: :invalid_subtype_configuration }
+        end
+
+        {
+          stat: "#{parent_key}(#{subtype})",
+          parent: parent_key,
+          subtype: subtype
+        }
+      end
+
       def self.resolve_stat(name, char = nil)
         return { error: :no_input } if name.nil?
         return { error: :invalid_type } unless name.is_a?(String)
+
+        # Parenthesized names identify subtyped statistic instances.
+
+        if name.include?("(") || name.include?(")")
+          return resolve_subtype(name, char)
+        end
+
 
         key = name.downcase.strip.gsub(/\s+/, "_")
 
@@ -412,9 +604,19 @@ module AresMUSH
         result = resolve_stat(name, char)
         return nil if result[:error]
 
-        key = result[:stat]
         stats = char ? all_stats_for(char) : all_stats
-        stats[key]
+
+        if result[:parent]
+          # Inherit the parent definition without modifying
+          # the shared registry.
+
+          stats.fetch(result[:parent]).merge(
+            "parent_stat" => result[:parent],
+            "subtype_name" => result[:subtype]
+          )
+        else
+          stats[result[:stat]]
+        end
       end
 
       # ------------------------------------------------------------
@@ -457,14 +659,92 @@ module AresMUSH
       # resources, enforce prerequisites, or assign permanent stats.
       # ------------------------------------------------------------
 
-      def self.resolver_for(char, modifiers: [])
+      # ------------------------------------------------------------
+      # CHARACTER-SPECIFIC STATISTIC DEFINITIONS
+      # ------------------------------------------------------------
+      #
+      # The shared registry contains parent statistic definitions.
+      #
+      # Subtyped instances are expanded when constructing a
+      # character's mechanical definitions.
+      #
+      # Instances may originate from:
+      #
+      # - Stored permanent ratings.
+      # - Administrative overrides.
+      # - Active mechanical modifiers.
+      # - An explicitly requested statistic.
+      #
+      # Definitions are generated in memory and are never stored
+      # alongside permanent character ratings.
+      #
+      # Unavailable or obsolete instances remain stored but are
+      # excluded from active mechanical calculations.
+      #
+      # ------------------------------------------------------------
+
+      def self.character_definitions(char, data: nil, additional_stats: [])
+        data ||= ChroniclesChar.for_char(char).chronicles || {}
+
+        definitions = all_stats_for(char)
+
+        candidates = data.keys.dup
+
+        candidates.concat(
+          (data["admin_overrides"] || {}).keys
+        )
+
+        candidates.concat(
+          (data["modifiers"] || []).map do |record|
+            record["stat"] if record.is_a?(Hash)
+          end
+        )
+
+        candidates.concat(additional_stats)
+
+        candidates.uniq.each do |key|
+          next unless key.is_a?(String) && key.include?("(")
+
+          result = resolve_stat(key, char)
+
+          next if result[:error] || !result[:parent]
+
+          # Stored instance identifiers must already be canonical.
+          # Do not silently reinterpret malformed stored keys.
+
+          next unless result[:stat] == key
+
+          parent = definitions[result[:parent]]
+
+          next unless parent
+
+          definitions[key] = parent.merge(
+            "parent_stat" => result[:parent],
+            "subtype_name" => result[:subtype]
+          )
+        end
+
+        definitions
+      end
+
+      def self.resolver_for(char, modifiers: [], additional_stats: [])
         cc = ChroniclesChar.for_char(char)
         data = cc.chronicles || {}
 
         persistent_modifiers = data["modifiers"] || []
 
+        contextual_stats = modifiers.map do |record|
+          record["stat"] if record.is_a?(Hash)
+        end
+
+        definitions = character_definitions(
+          char,
+          data: data,
+          additional_stats: additional_stats + contextual_stats
+        )
+
         StatResolver.new(
-          all_stats_for(char),
+          definitions,
           data,
           modifiers: persistent_modifiers + modifiers
         )
@@ -479,7 +759,10 @@ module AresMUSH
         result = resolve_stat(stat_name, char)
         return nil if result[:error]
 
-        resolver_for(char).stored(result[:stat])
+        resolver_for(
+          char,
+          additional_stats: [result[:stat]]
+        ).stored(result[:stat])
       end
 
       # Returns the permanent, unmodified rating.
@@ -491,7 +774,10 @@ module AresMUSH
         result = resolve_stat(stat_name, char)
         return 0 if result[:error]
 
-        resolver_for(char).base(result[:stat])
+        resolver_for(
+          char,
+          additional_stats: [result[:stat]]
+        ).base(result[:stat])
       end
 
       # Returns the effective rating used during gameplay.
@@ -518,7 +804,8 @@ module AresMUSH
 
         resolver_for(
           char,
-          modifiers: modifiers
+          modifiers: modifiers,
+          additional_stats: [result[:stat]]
         ).effective(result[:stat])
       end
 
@@ -540,6 +827,60 @@ module AresMUSH
       # ------------------------------------------------------------
       # GROUPED OUTPUT
       # ------------------------------------------------------------
+      # ------------------------------------------------------------
+      # MERIT RATING DESCRIPTIONS
+      # ------------------------------------------------------------
+      #
+      # Describe ordinary acquisition ratings using the same
+      # configuration consumed by the assignment validator.
+      #
+      # Zero represents removal, not an owned Merit rating.
+      #
+      # Supported examples:
+      #
+      #   1          Fixed rating
+      #   1-5        Continuous range
+      #   1, 2, 4    Discrete ratings
+      #   3+         Open-ended rating
+      #
+      # Administrative exceptions are deliberately excluded.
+      #
+      # This method describes configuration. Assignments remains
+      # responsible for enforcing mechanical rating restrictions.
+      #
+      # ------------------------------------------------------------
+
+      def self.merit_rating_summary(definition)
+        minimum = [
+          1,
+          definition.fetch("min", 0),
+          definition.fetch("absolute_min", 0),
+          definition.fetch("minimum_owned_rating", 0)
+        ].max
+
+        maximum = [
+          definition["base_cap"],
+          definition["absolute_max"]
+        ].compact.min
+
+        if definition["allowed_ratings"]
+          ratings = definition["allowed_ratings"].select do |value|
+            value >= minimum &&
+              (maximum.nil? || value <= maximum)
+          end
+
+          return "None" if ratings.empty?
+
+          return ratings.uniq.sort.join(", ")
+        end
+
+        return "#{minimum}+" unless maximum
+        return "None" if maximum < minimum
+        return minimum.to_s if minimum == maximum
+
+        "#{minimum}-#{maximum}"
+      end
+
       def self.grouped
         {
           attributes: attributes.reject { |k, _| k == "metadata" },

@@ -132,7 +132,8 @@ module AresMUSH
           attributes: load_yaml("stats/attributes.yml"),
           skills: load_yaml("stats/skills.yml"),
           traits: load_yaml("stats/traits.yml"),
-          derived: load_yaml("stats/derived.yml")
+          derived: load_yaml("stats/derived.yml"),
+          merits: load_yaml("stats/merits.yml") || {}
         }
       end
 
@@ -145,9 +146,6 @@ module AresMUSH
       # will be handled by the Merit and advancement systems.
       # ------------------------------------------------------------
 
-      def self.merits
-        @merits ||= load_dir("merits")
-      end
 
       # ------------------------------------------------------------
       # SHARED POWER DEFINITIONS

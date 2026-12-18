@@ -98,6 +98,34 @@ mechanical adjustment.
 
 Use [Managing Modifiers](/help/modify) for those effects.
 
+## Overriding Merits and Subtypes
+
+Merits use the ordinary administrative override system.
+
+For example:
+
+`sheet/override Deviant/Status (Police)=6`
+
+This replaces the base rating of the specified Status
+instance while preserving its underlying permanent rating.
+
+Other Status instances remain unaffected.
+
+Clear that specific override with:
+
+`sheet/clear Deviant/Status (Police)`
+
+Administrative overrides may bypass ordinary Merit acquisition
+rating restrictions, but they remain subject to configured
+absolute limits.
+
+An override must identify a valid statistic instance.
+It cannot establish a rating on an unqualified parent that
+requires a subtype or create an unavailable subtype.
+
+Administrative overrides do not automatically implement
+published Merit powers or Style maneuvers.
+
 ## Derived Statistics
 
 Other statistics automatically incorporate applicable
@@ -218,7 +246,7 @@ and statistic resolution systems.
 
 ## Related Help
 
-- [Setting Stats](/help/set)
+- [Setting Stats](/help/setting_stats)
 - [Character Sheets](/help/sheet)
 - [Managing Modifiers](/help/modify)
 - [Viewing Modifiers and History](/help/modifiers)

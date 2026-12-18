@@ -90,6 +90,20 @@ Time (UTC).
 Actor names reflect the character name recorded when
 the action occurred.
 
+## Subtyped Statistic Records
+
+Modifier inspection and history include modifiers applied
+to Merits and independently rated subtype instances.
+
+For example, Status (Police) and Status (University) are
+distinct mechanical statistics.
+
+Applying or removing a modifier to one instance does not
+change the modifiers attached to other instances.
+
+Historical records retain the particular statistic or
+subtype associated with each modifier event.
+
 ## Active Modifiers vs. History
 
 The two displays serve different purposes.

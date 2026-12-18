@@ -170,16 +170,7 @@ module AresMUSH
       def self.add(char, stat_name, amount, reason, actor:)
         raise ArgumentError, "Character required." unless char
 
-        result = Stats.resolve_stat(stat_name, char)
-
-        if result[:error] == :ambiguous
-          raise ArgumentError,
-            "Ambiguous stat: #{result[:matches].join(', ')}"
-        end
-
-        if result[:error]
-          raise ArgumentError, "Stat not found: #{stat_name}"
-        end
+        result = Stats.resolve_mechanical_stat(stat_name, char)
 
         # Require a signed or unsigned whole number.
         # Do not silently convert malformed input into zero.

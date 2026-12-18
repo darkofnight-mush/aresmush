@@ -62,7 +62,7 @@ module AresMUSH
       when "stat"
         return StatCmd
 
-      when "stats"
+      when "stats", "merits"
         return StatsCmd
 
       when "set"

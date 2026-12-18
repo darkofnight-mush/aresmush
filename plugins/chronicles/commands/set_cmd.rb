@@ -227,13 +227,14 @@ module AresMUSH
         end
 
         if result[:error]
-          client.emit_failure("Stat not found: #{@base_stat}")
+          error = Stats.subtype_error_message(result, @base_stat)
+          client.emit_failure(error || "Stat not found: #{@base_stat}")
           return
         end
 
         key = result[:stat]
 
-        definition = Stats.all_stats_for(model)[key]
+        definition = Stats.get_stat(key, model)
 
         error = if @specialty
           Assignments.specialty_error(key, definition, value)
@@ -253,7 +254,7 @@ module AresMUSH
         elsif @override
           apply_override(model, key)
         else
-          assign_rating(model, key)
+          assign_rating(model, key, definition)
         end
       rescue ArgumentError => error
         client.emit_failure(error.message)
@@ -287,7 +288,7 @@ module AresMUSH
         )
       end
 
-      def assign_rating(model, key)
+      def assign_rating(model, key, definition)
 
         # Avoid changing an underlying rating while an override
         # conceals that rating from the ordinary character sheet.
@@ -300,7 +301,16 @@ module AresMUSH
               "#{key} has an active administrative override. Clear it before assigning a base rating."
           end
 
-          data[key] = value
+          removable = definition["default"] == 0 && (
+            definition["kind"] == "merit" ||
+            definition["subtype_name"]
+          )
+
+          if removable && value.zero?
+            data.delete(key)
+          else
+            data[key] = value
+          end
         end
 
         if model.id == enactor.id

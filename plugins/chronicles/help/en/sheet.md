@@ -13,8 +13,8 @@ aliases:
 Displays your character's Chronicles of Darkness character sheet.
 
 The sheet displays applicable game-line statistics, Attributes,
-Skills, specialties, derived statistics, and any active
-administrative overrides.
+Skills, specialties, Merits, derived statistics, and any
+active administrative overrides.
 
 Use `sheet me` to explicitly view your own sheet.
 
@@ -155,6 +155,39 @@ Example:
 
 `roll Dexterity+Athletics.Climbing`
 
+## Merits
+
+Purchased Merits appear in the right-hand column of the
+character sheet after the ordinary and game-line traits.
+
+For example:
+
+    --[ Merits ]-----------------------
+    Contacts (Journalism)             1
+    Contacts (Police)                 1
+    Resources                         3
+    Staff Fighting                    2
+
+Each subtyped Merit displays its independent rating.
+
+Merits with modified ratings use the same base(current)
+notation as other statistics.
+
+Purchased Merits remain visible if their effective rating
+is temporarily reduced to zero.
+
+Valid Merits with a positive resolved rating may also
+appear as a result of administrative overrides or modifiers.
+
+Unowned Merits with no positive rating do not occupy
+character sheet space.
+
+Use `stats/merits` to view the available catalog and
+`stat <name>` to inspect individual Merit definitions.
+
+Purchasing a Merit does not yet automatically apply its
+special mechanical effects.
+
 ## Game-Line Statistics
 
 The character sheet displays statistics appropriate to
@@ -195,6 +228,8 @@ do not change the character sheet.
 | `sheet/overrides` | View active administrative overrides. |
 | `sheet/clear <stat>` | Selectively clear an administrative override. |
 | `stats` | List available Attributes and Skills. |
+| `stats/merits` | List available Merit definitions. |
+| `merits` | Convenience alias for `stats/merits`. |
 | `stat <name>` | Look up a stat definition. |
 | `sheet/set <stat>=<value>` | Assign a stat rating. |
 | `sheet/modify <character>/<stat>=<value>/<reason>` | Apply a persistent modifier. |
@@ -206,7 +241,7 @@ do not change the character sheet.
 ## Related Help
 
 - [Chronicles of Darkness](/help/chronicles)
-- [Setting Stats](/help/set)
+- [Setting Stats](/help/setting_stats)
 - [Administrative Overrides](/help/overrides)
 - [Stat Lookup](/help/stats)
 - [Dice Rolling](/help/roll)

@@ -167,7 +167,7 @@ module AresMUSH
           return
         end
 
-        definitions = Stats.all_stats_for(model)
+        definitions = Stats.character_definitions(model)
         resolver = Stats.resolver_for(model)
 
         format_string = "%-38s %18s %20s"
@@ -185,7 +185,7 @@ module AresMUSH
 
         records.sort_by { |key, record| key }.each do |key, record|
 
-          name = key.split("_").map(&:capitalize).join(" ")
+          name = Stats.display_name(key)
 
           if definitions.key?(key)
             normal = resolver.normal_base(key)
@@ -193,14 +193,29 @@ module AresMUSH
             normal = "--"
           end
 
+          name_lines = wrap_display_label(name, 38)
+
           client.emit(
             format(
               format_string,
-              name,
+              name_lines.shift,
               normal,
               record["value"]
             )
           )
+
+          name_lines.each do |continuation|
+
+            client.emit(
+              format(
+                format_string,
+                continuation,
+                "",
+                ""
+              )
+            )
+
+          end
 
           actor = record["actor_name"] || "Unknown"
           timestamp = record["timestamp"] || "Unknown"

@@ -83,16 +83,7 @@ module AresMUSH
           raise ArgumentError, "Override rating must be a whole number."
         end
 
-        result = Stats.resolve_stat(stat_name, char)
-
-        if result[:error] == :ambiguous
-          raise ArgumentError,
-            "Ambiguous stat: #{result[:matches].join(', ')}"
-        end
-
-        if result[:error]
-          raise ArgumentError, "Stat not found: #{stat_name}"
-        end
+        result = Stats.resolve_mechanical_stat(stat_name, char)
 
         key = result[:stat]
 
@@ -131,7 +122,8 @@ module AresMUSH
           raise ArgumentError, "Statistic name required."
         end
 
-        key = stat_name.downcase.strip.gsub(/\s+/, "_")
+        key = Stats.canonical_storage_key(stat_name) ||
+          stat_name.downcase.strip.gsub(/\s+/, "_")
 
         result = Stats.resolve_stat(stat_name, char)
 

@@ -79,6 +79,7 @@ module AresMUSH
         self.modifiers = []
         self.specialty_total = 0
         @label_error = nil
+        @expression_error = nil
 
         args = cmd.args || ""
         debug("RAW INPUT: #{args}")
@@ -99,7 +100,7 @@ module AresMUSH
         debug("LEFT: #{left}")
         debug("RIGHT: #{right}")
 
-        option_tokens = (left || "").split
+        option_tokens = (right ? left.to_s : "").split
 
         debug("OPTION TOKENS: #{option_tokens}")
 
@@ -169,6 +170,7 @@ module AresMUSH
       # Return parser errors before executing the dice engine.
       def check_pool
         return @label_error if @label_error
+        return @expression_error if @expression_error
         return "You must specify a dice pool." if self.pool.nil?
         return nil
       end
@@ -479,16 +481,22 @@ module AresMUSH
         parts = []
         current = ""
         inside_label = false
+        inside_subtype = false
 
         text.to_s.each_char do |character|
           if character == "["
             inside_label = true
           elsif character == "]"
             inside_label = false
+          elsif !inside_label && character == "("
+            inside_subtype = true
+          elsif !inside_label && character == ")"
+            inside_subtype = false
           end
 
           if character == delimiter &&
              !inside_label &&
+             !inside_subtype &&
              (limit.nil? || parts.length < limit - 1)
 
             parts << current
@@ -503,30 +511,258 @@ module AresMUSH
         parts
       end
 
+      # ------------------------------------------------------------
+      # DICE POOL TOKENIZATION
+      # ------------------------------------------------------------
+      #
+      # Arithmetic operators divide terms only outside modifier
+      # labels and parenthesized statistic subtype names.
+      #
+      # Whitespace inside statistic names remains meaningful.
+      # Parentheses represent subtypes, not mathematical grouping.
+      #
+      # ------------------------------------------------------------
+
+      def hyphenated_stat_names
+
+        definitions = enactor ?
+          Chronicles::Stats.all_stats_for(enactor) :
+          Chronicles::Stats.all_stats
+
+        names = []
+
+        definitions.each do |key, definition|
+
+          names << key if key.is_a?(String)
+
+          abbreviation = definition["abbrev"]
+
+          names << abbreviation if abbreviation.is_a?(String)
+
+        end
+
+        names.map do |name|
+          name.downcase.strip.gsub(/\s+/, "_")
+        end.select do |name|
+          name.include?("-")
+        end.uniq
+
+      end
+
+      # Determine whether the current hyphen belongs to an
+      # explicitly registered statistic identifier.
+      #
+      # The complete remaining identifier must match.
+      # Spaces around a hyphen always preserve subtraction.
+      #
+      # Multiple hyphens and multiword names are supported.
+      #
+      # Do not perform partial statistic-name matching here.
+
+      def registered_stat_hyphen?(current, expression, index, names)
+
+        prefix = current.sub(/\A\s*[+-]\s*/, "").lstrip
+
+        return false if prefix.empty?
+        return false if prefix.match?(/\s\z/)
+
+        prefix = prefix.downcase.gsub(/\s+/, "_")
+
+        suffix = expression[index..]
+
+        names.any? do |name|
+
+          next false unless name.start_with?("#{prefix}-")
+
+          remaining = name[prefix.length..]
+
+          # Spaces and underscores follow ordinary statistic
+          # name normalization.
+
+          pattern = remaining.split("_", -1).map do |part|
+            Regexp.escape(part)
+          end.join("[[:space:]_]+")
+
+          matcher = /\A#{pattern}(?=\s*(?:\+|-|\.|\(|\[|\z))/i
+
+          matcher.match?(suffix)
+
+        end
+
+      end
+
+
+      def tokenize_pool_expression(expression)
+        tokens = []
+        current = ""
+        closing = nil
+        opening_index = nil
+        hyphenated_names = nil
+
+        expression.each_char.with_index do |character, index|
+
+          if closing
+            if character == closing
+              closing = nil
+            elsif closing == ")" && ["(", "[", "]"].include?(character)
+              @expression_error = parser_diagnostic(
+                expression, index,
+                title: "Invalid subtype delimiter",
+                explanation: [
+                  "Statistic subtypes cannot contain nested delimiters."
+                ],
+                examples: ["roll Status (Police) + Strength"]
+              )
+              return nil
+            end
+
+            current << character
+            next
+          end
+
+          case character
+          when "[", "("
+            closing = character == "[" ? "]" : ")"
+            opening_index = index
+            current << character
+
+          when "]", ")"
+            @expression_error = parser_diagnostic(
+              expression, index,
+              title: "Unexpected closing delimiter",
+              explanation: ["No matching opening delimiter exists."],
+              examples: ["roll Status (Police)"]
+            )
+            return nil
+
+          when "+", "-"
+
+            if character == "-"
+
+              hyphenated_names ||= hyphenated_stat_names
+
+              if registered_stat_hyphen?(
+                current,
+                expression,
+                index,
+                hyphenated_names
+              )
+
+                current << character
+                next
+
+              end
+
+            end
+
+            term = current.strip
+
+            if term.empty? && tokens.empty?
+              current = character
+              next
+            end
+
+            if term.empty? || ["+", "-"].include?(term)
+              @expression_error = parser_diagnostic(
+                expression, index,
+                title: "Missing dice pool term",
+                explanation: [
+                  "Each arithmetic operator must be followed by a statistic or number."
+                ],
+                examples: ["roll Strength + Brawl - 2"]
+              )
+              return nil
+            end
+
+            tokens << term
+            current = character
+
+          else
+            current << character
+          end
+        end
+
+        if closing
+          @expression_error = parser_diagnostic(
+            expression, opening_index,
+            title: "Unclosed delimiter",
+            explanation: ["The expression requires a closing #{closing}."],
+            examples: ["roll Status (Police)", "roll 5-2[Darkness]"]
+          )
+          return nil
+        end
+
+        final = current.strip
+
+        if ["+", "-"].include?(final)
+          @expression_error = parser_diagnostic(
+            expression, expression.length - 1,
+            title: "Incomplete dice pool expression",
+            explanation: ["A dice pool cannot end with an arithmetic operator."],
+            examples: ["roll Strength + Brawl"]
+          )
+          return nil
+        end
+
+        tokens << final unless final.empty?
+
+        tokens
+      end
+
+      # Prepare terms once and use a single character resolver
+      # containing all requested statistic instances.
+
+      def prepare_pool_terms(tokens)
+        tokens.map do |token|
+          explicit = token.start_with?("+", "-")
+          sign = token.start_with?("-") ? -1 : 1
+          value = token.sub(/\A[+-]/, "").strip
+
+          parts = split_outside_labels(
+            value, ".", limit: nil
+          ).map(&:strip)
+
+          base = parts.shift
+
+          numeric = /\A(\d+)(?:\s*\[(.*)\])?\z/.match(base)
+
+          result = nil
+
+          unless numeric
+            result = Chronicles::Stats.resolve_stat(base, enactor)
+
+            unless result[:error] || result[:parent]
+              definition = Chronicles::Stats.get_stat(base, enactor)
+
+              if definition && definition["subtype"] == true
+                result = { error: :subtype_required }
+              end
+            end
+          end
+
+          {
+            explicit: explicit,
+            sign: sign,
+            base: base,
+            specialties: parts,
+            numeric: numeric,
+            result: result
+          }
+        end
+      end
+
       def evaluate_pool_expression(expr)
         return nil if !expr
 
         debug("EVAL START: #{expr}")
 
-        protected = ""
-        inside = false
+        tokens = tokenize_pool_expression(expr)
 
-        expr.each_char do |c|
-          if c == "["
-            inside = true
-          elsif c == "]"
-            inside = false
-          elsif inside && c == " "
-            c = "__SPACE__"
-          end
-          protected << c
-        end
+        return nil unless tokens && !tokens.empty?
 
-        expr = protected.gsub(/\s+/, "").gsub("__SPACE__", " ")
-        debug("CLEANED EXPR: #{expr}")
-
-        tokens = expr.scan(/[+-]?(?:\[[^\]]*\]|[^+\-\[\]])+/)
         debug("TOKENS: #{tokens}")
+
+        terms = prepare_pool_terms(tokens)
 
         total = 0
         self.pool_breakdown = []
@@ -534,23 +770,24 @@ module AresMUSH
         # Reuse a single character-aware resolver throughout
         # the roll. Base ratings, effective ratings, and
         # modifier explanations must use the same data.
-        resolver = Chronicles::Stats.resolver_for(enactor)
+        additional_stats = terms.map do |term|
+          result = term[:result]
+          result[:stat] if result && result[:parent]
+        end.compact
 
-        tokens.each_with_index do |token, index|
-          debug("PROCESS TOKEN: #{token}")
+        resolver = Chronicles::Stats.resolver_for(
+          enactor,
+          additional_stats: additional_stats
+        )
 
-          explicit = token.start_with?("+") || token.start_with?("-")
-          sign = token.start_with?("-") ? -1 : 1
-          value = token.gsub(/^[+-]/, "")
+        terms.each_with_index do |term, index|
+          explicit = term[:explicit]
+          sign = term[:sign]
+          base = term[:base]
+          specialties = term[:specialties]
+          match = term[:numeric]
 
-          parts = split_outside_labels(value, ".", limit: nil)
-          base = parts.shift
-          specialties = parts
-
-          debug("BASE: #{base}, SPECS: #{specialties}")
-
-          if base.match?(/^\d+(\[.*\])?$/)
-            match = base.match(/^(\d+)(?:\[(.*)\])?$/)
+          if match
             num = match[1].to_i
             label = match[2]
 
@@ -599,7 +836,7 @@ module AresMUSH
             end
 
           else
-            result = Chronicles::Stats.resolve_stat(base, enactor)
+            result = term[:result]
             debug("STAT RESOLVE: #{base} → #{result}")
 
             if result[:error]
@@ -709,8 +946,8 @@ module AresMUSH
 
       def append_persistent_modifiers(resolver, key, sign)
         resolver.modifier_breakdown(key).each do |entry|
-          source_stat = entry["stat"].split("_").map(&:capitalize).join(" ")
-          target_stat = key.split("_").map(&:capitalize).join(" ")
+          source_stat = Chronicles::Stats.display_name(entry["stat"])
+          target_stat = Chronicles::Stats.display_name(key)
 
           label = if entry["stat"] == key
             source_stat

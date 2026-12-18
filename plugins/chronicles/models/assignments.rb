@@ -14,6 +14,8 @@ module AresMUSH
     #
     # - Must target an assignable statistic.
     # - Must satisfy the configured minimum and base cap.
+    # - Must satisfy any explicitly permitted rating values.
+    # - Must satisfy any configured minimum nonzero rating.
     #
     # ADMINISTRATIVE OVERRIDES:
     #
@@ -80,11 +82,46 @@ module AresMUSH
         # Administrative overrides bypass ordinary assignment
         # restrictions but never absolute validity constraints.
 
+        # Subtype identification is a structural requirement.
+        # Even administrators must identify a specific instance.
+
+        if definition["subtype"] == true && !definition["subtype_name"]
+          return "#{name} requires a subtype. Use #{name} (subtype)."
+        end
+
         return nil if override
 
         if definition["assignable"] == false || definition["formula"]
           return "#{name} cannot be assigned directly. " \
                  "Staff may establish an administrative override."
+        end
+
+        # DISCRETE RATINGS
+        #
+        # Some statistics permit particular permanent ratings
+        # rather than a continuous range.
+        #
+        # Zero may be included to permit ordinary removal.
+
+        allowed = definition["allowed_ratings"]
+
+        if allowed && !allowed.include?(value)
+          return "#{name} permits ratings of #{allowed.join(', ')}."
+        end
+
+        # MINIMUM OWNED RATING
+        #
+        # Some statistics have a minimum positive rating
+        # without a defined maximum.
+        #
+        # Zero remains available for removal, subject to
+        # other configured restrictions.
+
+        minimum_owned = definition["minimum_owned_rating"]
+
+        if minimum_owned && value != 0 && value < minimum_owned
+          return "#{name} requires a rating of at least " \
+                 "#{minimum_owned}, or 0 to remove."
         end
 
         minimum = definition["min"]
@@ -109,6 +146,12 @@ module AresMUSH
 
         unless definition.is_a?(Hash)
           return "Stat not found: #{name}."
+        end
+
+        # Rated subtypes and binary specialties are distinct.
+
+        if definition["subtype"] == true || definition["parent_stat"]
+          return "#{name} does not support specialties."
         end
 
         unless definition["specialties"] == true

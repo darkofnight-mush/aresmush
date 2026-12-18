@@ -1,11 +1,10 @@
 ---
 toc: Chronicles
-summary: Assign character statistics and manage specialties.
+summary: Assign character statistics, Merits, subtypes, and specialties.
 aliases:
-- set stat
-- set stats
-- specialty
-- specialties
+- sheet_set
+- set_stat
+- set_stats
 ---
 
 # Setting Stats
@@ -50,7 +49,8 @@ Multiword names may contain spaces or underscores.
 For example, `Animal Ken` and `animal_ken` refer to the
 same statistic.
 
-Use `stats` to list available Attributes and Skills, or
+Use `stats` to list available Attributes and Skills,
+`stats/merits` to list available Merit definitions, or
 `stat <name>` to inspect a statistic's definition.
 
 ## Mechanical Rating Limits
@@ -76,6 +76,109 @@ under the game's character generation rules.
 
 Exceptional ratings require staff review and may be
 established through an administrative override.
+
+## Assigning Merits
+
+Merits use ordinary statistic assignments.
+
+Examples:
+
+- `sheet/set Resources=3`
+- `sheet/set Giant=3`
+- `sheet/set Staff Fighting=2`
+
+Assigning another rating replaces the previous rating.
+
+Each definition determines which ratings are permitted.
+
+For example, Giant has a fixed acquisition rating of three.
+Meditative Mind permits ratings of one, two, or four.
+
+Merits with open-ended acquisition ratings may exceed five
+when their configured rating restrictions permit it.
+
+Style Merits are assigned their ordinary cumulative rating.
+Individual Style maneuvers are not separately assigned.
+
+## Assigning Subtyped Statistics
+
+Use parentheses to identify an independently rated subtype.
+
+Syntax:
+
+`sheet/set <stat> (<subtype>)=<rating>`
+
+Examples:
+
+- `sheet/set Contacts (Police)=1`
+- `sheet/set Contacts (Journalism)=1`
+- `sheet/set Allies (City Government)=3`
+- `sheet/set Language (Spanish)=1`
+- `sheet/set Status (University)=2`
+
+Each subtype has its own independent rating.
+
+Subtype names are case-insensitive. Spaces and underscores
+are normalized to the same stored identifier.
+
+Some subtypes are player-defined. Others must match an
+available choice in the statistic's definition.
+
+Inspect the parent using `stat <name>` to determine its
+subtype requirements.
+
+When a subtype is required, the parent name cannot itself
+receive a rating.
+
+## Contacts
+
+Dark of Night treats Contacts as independently purchased
+one-dot Merit instances.
+
+For example:
+
+- `sheet/set Contacts (Police)=1`
+- `sheet/set Contacts (Journalism)=1`
+
+These represent two separately rated Contacts.
+
+Each individual Contact has an ordinary rating of one.
+There is no shared five-dot Contacts rating or aggregate
+mechanical subtype cap.
+
+Other character generation requirements continue to apply.
+
+## Removing Merits and Subtypes
+
+Assign zero to remove a purchased Merit or subtype.
+
+Examples:
+
+- `sheet/set Resources=0`
+- `sheet/set Contacts (Police)=0`
+- `sheet/set Language (Spanish)=0`
+
+Removing one subtype does not remove other instances of
+the same parent statistic.
+
+Ordinary zero-rated Skills continue to behave as Skills.
+
+Removing a Merit does not automatically refund experience,
+remove mechanical modifiers, or clear administrative overrides.
+
+## Subtypes and Specialties
+
+Parentheses and periods represent different mechanics.
+
+| Syntax | Meaning |
+| --- | --- |
+| `sheet/set Status (Police)=3` | Assign a rated subtype. |
+| `sheet/set Brawl.Boxing=1` | Add a Skill specialty. |
+
+Subtypes have independent numerical ratings.
+
+Specialties are binary associations with an eligible
+statistic and accept only zero or one.
 
 ## Calculated and Nonassignable Statistics
 
@@ -182,12 +285,13 @@ The following command forms are interchangeable:
 
 ## Development Status
 
-Individual rating limits, specialty eligibility, character
-generation locks, and staff permissions are enforced.
+Individual rating limits, discrete Merit ratings, subtype
+requirements, specialty eligibility, character generation
+locks, and staff permissions are enforced.
 
 Complete character generation point allocations, experience
-costs, advancement prerequisites, and automatic game-line
-progression limits are not yet enforced.
+costs, Merit and advancement prerequisites, automatic Merit
+effects, and game-line progression limits are not yet enforced.
 
 Players and staff remain responsible for following applicable
 character generation and advancement rules.

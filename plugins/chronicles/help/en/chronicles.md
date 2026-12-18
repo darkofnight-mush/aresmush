@@ -9,7 +9,7 @@ aliases:
 # Chronicles of Darkness
 
 Dark of Night uses a custom Chronicles of Darkness system
-for character statistics, specialties, character sheets,
+for character statistics, Merits, specialties, character sheets,
 mechanical modifiers, and dice rolls.
 
 ## Character Statistics
@@ -17,6 +17,8 @@ mechanical modifiers, and dice rolls.
 | Command | Description |
 | --- | --- |
 | `stats` | List available Attributes and Skills. |
+| `stats/merits` | List Merit definitions available to your template. |
+| `merits` | Convenience alias for `stats/merits`. |
 | `stat <name>` | Look up information about a statistic. |
 | `sheet/set <stat>=<value>` | Assign a character stat rating. |
 | `sheet/set <stat>.<specialty>=1` | Add a specialty. |
@@ -26,6 +28,35 @@ mechanical modifiers, and dice rolls.
 
 Stat names are case-insensitive. Abbreviations and
 unambiguous partial names may be used.
+
+## Merits
+
+Merits participate in the same statistic system as
+Attributes, Skills, Arcana, and other rated traits.
+
+Examples:
+
+- `stats/merits`
+- `stat Resources`
+- `stat Contacts (Police)`
+- `sheet/set Resources=3`
+- `sheet/set Contacts (Police)=1`
+
+Some Merits support independently rated subtypes.
+Parentheses identify the particular subtype being assigned.
+
+Style Merits use ordinary statistic ratings to represent
+progressive levels of training or capability.
+
+Merits appear in the right-hand column of the character
+sheet beneath Other Traits and applicable game-line traits.
+
+The system enforces configured rating restrictions and
+subtype requirements. Prerequisites and special Merit
+effects remain informational until their respective
+mechanical systems are implemented.
+
+See [Stat Lookup](/help/stats) and [Setting Stats](/help/setting_stats).
 
 ## Administrative Overrides
 
@@ -141,7 +172,7 @@ Both forms use the same mechanical and authorization systems.
 
 ### Character Management
 
-- [Setting Stats](/help/set)
+- [Setting Stats](/help/setting_stats)
 - [Administrative Overrides](/help/overrides)
 - [Stat Lookup](/help/stats)
 - [Character Sheets](/help/sheet)
@@ -158,6 +189,13 @@ Both forms use the same mechanical and authorization systems.
 ## Development Status
 
 The character mechanics system is currently under
-development. Additional game-line mechanics, advancement,
-resource management, Merits, and Conditions will be
-introduced as their respective systems are implemented.
+development.
+
+Merit registration, rating validation, subtype management,
+character sheet presentation, and statistical resolution
+are implemented.
+
+Complete character generation budgets, prerequisite
+enforcement, advancement, automatic Merit effects, resource
+management, Conditions, and additional game-line mechanics
+remain under development.

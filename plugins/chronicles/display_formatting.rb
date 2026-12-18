@@ -110,6 +110,48 @@ module AresMUSH
 
       private
 
+      # Wrap labels to a specified visible width.
+      #
+      # Preserve complete statistic and subtype names.
+      #
+      # Used by character sheets and administrative tables.
+      # Long individual words may span multiple lines.
+
+      def wrap_display_label(label, width)
+        raise ArgumentError, "Invalid label width." if width < 1
+
+        lines = []
+        current = ""
+
+        label.to_s.split(/\s+/).each do |word|
+          if word.length > width
+            unless current.empty?
+              lines << current
+              current = ""
+            end
+
+            while word.length > width
+              lines << word[0, width]
+              word = word[width..-1]
+            end
+          end
+
+          candidate = current.empty? ?
+            word : "#{current} #{word}"
+
+          if candidate.length > width
+            lines << current
+            current = word
+          else
+            current = candidate
+          end
+        end
+
+        lines << current unless current.empty?
+        lines.empty? ? [""] : lines
+      end
+
+
       # Repeat multi-character skin patterns to an exact visible
       # width, without including color tokens in width calculations.
 

@@ -62,7 +62,40 @@ die when the associated Skill has a positive effective rating.
 Specialty bonuses are displayed separately from the Skill's
 base rating in the roll output.
 
-See [Setting Stats](/help/set) for specialty management.
+See [Setting Stats](/help/setting_stats) for specialty management.
+
+## Merits and Subtyped Statistics
+
+Rated Merits can be referenced in dice pools through the
+same statistic resolution system used by other traits.
+
+Examples:
+
+- `roll Resources`
+- `roll Presence+Status (Police)`
+- `roll Strength+Staff Fighting`
+
+These examples demonstrate command syntax, not necessarily
+prescribed dice pools from the published rules.
+
+Parentheses identify subtyped statistics. A period continues
+to identify a Skill specialty.
+
+For example:
+
+- `roll Presence+Status (Police)`
+- `roll Strength+Brawl.Boxing`
+
+A valid but unowned Merit normally resolves to zero.
+
+A parent statistic that requires a subtype cannot be used
+as a rated instance without specifying that subtype.
+
+Applicable administrative overrides and persistent modifiers
+are included through the normal statistic resolution system.
+
+Purchasing or referencing a Merit does not automatically
+activate its special abilities or Style maneuvers.
 
 ## Situational Modifiers
 
@@ -398,7 +431,7 @@ relying on a roll's result.
 
 - [Chronicles of Darkness](/help/chronicles)
 - [Stat Lookup](/help/stats)
-- [Setting Stats](/help/set)
+- [Setting Stats](/help/setting_stats)
 - [Character Sheets](/help/sheet)
 - [Managing Modifiers](/help/modify)
 - [Viewing Modifiers](/help/modifiers)
